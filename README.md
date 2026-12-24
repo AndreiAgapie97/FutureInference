@@ -6,7 +6,7 @@ Maps the Pareto frontier of speed vs quality for running LLMs without a GPU, tar
 
 ## Hardware Tested
 
-- **CPU**: Intel Xeon Platinum 8581C @ 2.30GHz (5 cores)
+- **CPU**: Intel Xeon Platinum 8581C @ 2.30GHz (5 visible CPUs, 4.0-core cgroup quota)
 - **RAM**: 5.6 GB available
 - **OS**: Linux x86_64
 - **Runtime**: llama.cpp (built from source with `-DGGML_NATIVE=ON`)
@@ -76,6 +76,14 @@ GGML_CPU_REPACK=OFF /tmp/llama.cpp/build/bin/llama-bench \
 ```
 
 Raw measurements, the generation prompt and output, and limitations are in [`bench/olmoe_results.json`](bench/olmoe_results.json).
+
+### Full-cycle 100 t/s investigation
+
+The follow-up optimization sweep **did not reach 100 t/s with the intact Q8_0 top-8 model**. Three fresh-prompt, 64-token HTTP cycles measured **4.30–5.19 completion t/s** and **6.18–7.46 total prompt+completion t/s**. With a 127-token prompt, total throughput reached **11.95–12.89 t/s**, or **11.76–13.45 t/s** with flash attention; completion throughput remained about 4 t/s.
+
+Runtime flags, Direct I/O, alternative builds, speculative decoding, continuous batching, router-cache analysis, reduced routing, layer skipping, and an experimental AVX-512 Q8_0 kernel were tested. Numerical results above 100 t/s came only from layer-skipping configurations that generated nonsense and destroyed perplexity; they are not valid optimizations. The correct AVX-512 kernel was tied with baseline and was reverted.
+
+See [`bench/olmoe_optimization.md`](bench/olmoe_optimization.md) for the complete results and reproduction commands, and [`bench/olmoe_optimization_results.json`](bench/olmoe_optimization_results.json) for machine-readable measurements.
 
 ## Project Structure
 
