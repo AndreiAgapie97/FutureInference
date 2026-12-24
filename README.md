@@ -52,6 +52,31 @@ Maps the Pareto frontier of speed vs quality for running LLMs without a GPU, tar
 - Tool calling: confirmed working
 - Blender script generation: confirmed working
 
+## OLMoE MoE Proof of Concept
+
+Tested `bartowski/OLMoE-1B-7B-0924-Instruct-GGUF` on the same 5-core, 5.9 GiB RAM host with no swap or GPU, using llama.cpp build `3eb48dc`.
+
+| Model | File size | Loading configuration | PP t/s | TG t/s | Peak RSS |
+|-------|----------:|-----------------------|-------:|-------:|---------:|
+| Q4_K_M | 3.92 GiB | auto, host buffer, repack | 96.59 | 26.55 | 3.88 GiB |
+| Q8_0 | 6.85 GiB | mmap, no host buffer, no repack | 28.57 | 8.17 | 3.87 GiB |
+| Q8_0 | 6.85 GiB | Same, with explicit `-ncmoe 0` | 27.43 | 8.90 | 3.87 GiB |
+
+The 6.85 GiB Q8_0 model completed both the benchmark and a 48-token instruct-generation smoke test; the latter peaked at 3.88 GiB RSS and produced a coherent Rayleigh-scattering answer before reaching the token limit.
+
+These are single-run measurements, not statistically robust comparisons. The Q4_K_M and Q8_0 configurations differ, and explicit `-ncmoe 0` matches the default on this CPU-only build rather than enabling a distinct maximum-offload mode. The mmap result demonstrates demand paging with a model larger than RAM; it is not a controlled cold-cache SSD or Direct I/O benchmark.
+
+Reproduce the Q8_0 benchmark with:
+
+```bash
+GGML_CPU_REPACK=OFF /tmp/llama.cpp/build/bin/llama-bench \
+  -m /path/to/OLMoE-1B-7B-0924-Instruct-Q8_0.gguf \
+  -t 5 -ngl 0 -p 128 -n 64 -r 1 \
+  --no-host 1 -lm mmap --repack 0
+```
+
+Raw measurements, the generation prompt and output, and limitations are in [`bench/olmoe_results.json`](bench/olmoe_results.json).
+
 ## Project Structure
 
 ```
