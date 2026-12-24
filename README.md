@@ -1,46 +1,155 @@
 # FutureInference
 
-Proof of concept: running an LLM entirely on CPU — no GPU required.
+**CPU-only LLM inference for agentic coding and Blender script generation.**
 
-## What this demonstrates
+Maps the Pareto frontier of speed vs quality for running LLMs without a GPU, targeting near-lossless (Q8_0) inference on commodity hardware.
 
-- **Model**: [TinyLlama-1.1B-Chat](https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF) quantized to Q4_K_M (~638 MB)
-- **Runtime**: [ctransformers](https://github.com/marella/ctransformers) (Python bindings for llama.cpp)
-- **Hardware**: Tested on 5 CPU cores / 6 GB RAM — model loads in ~2s, generates ~50 tokens/s
-- **No GPU**: `gpu_layers=0` ensures everything runs on CPU
+## Hardware Tested
 
-## Quick start
+- **CPU**: Intel Xeon Platinum 8581C @ 2.30GHz (5 cores)
+- **RAM**: 5.6 GB available
+- **OS**: Linux x86_64
+- **Runtime**: llama.cpp (built from source with `-DGGML_NATIVE=ON`)
 
-```bash
-pip install -r requirements.txt
-python inference.py "What is the capital of France?"
+## Pareto Frontier Results
+
+### Speed vs Quality Tradeoff
+
+| Model | Quant | Size | TG t/s | PPL ↓ | RAM | Frontier |
+|-------|-------|------|--------|-------|-----|----------|
+| qwen2.5-0.5b | Q4_K_M | 469 MB | **54.8** | 1.304 | OK | ✓ |
+| qwen2.5-0.5b | Q8_0 | 644 MB | 43.2 | 1.279 | OK | ✓ |
+| llama-3.2-1b | Q4_K_M | 770 MB | 33.0 | 1.301 | OK | |
+| llama-3.2-1b | Q8_0 | 1260 MB | 20.4 | 1.297 | OK | |
+| qwen2.5-1.5b | Q4_K_M | 1066 MB | 26.0 | 1.246 | OK | ✓ |
+| **qwen2.5-1.5b** | **Q8_0** | **1807 MB** | **14.9** | **1.218** | **OK** | **✓** |
+| qwen2.5-3b | Q4_K_M | 2007 MB | 13.4 | 1.217 | OK | ✓ |
+| llama-3.2-3b | Q4_K_M | 1926 MB | 12.2 | 1.248 | OK | |
+| qwen2.5-3b | Q8_0 | 3449 MB | 7.9 | 1.214 | **OOM** | |
+| llama-3.2-3b | Q8_0 | 3263 MB | 7.8 | 1.252 | **OOM** | |
+
+**TG t/s** = token generation throughput (higher = faster). **PPL** = perplexity on code (lower = better).
+
+### Key Findings
+
+1. **Qwen2.5 dominates Llama-3.2** on code perplexity at every size. No Llama model makes the frontier.
+
+2. **Q8_0 > Q4_K_M** on quality (lower PPL) but 30-50% slower. For "fast lossless", Q8_0 at 0.5B-1.5B is the sweet spot.
+
+3. **3B Q8_0 OOMs** on 5.6GB RAM. Maximum viable Q8_0 is 1.5B (~1.8GB weights + KV cache + overhead).
+
+4. **Diminishing returns**: 1.5B Q8_0 (PPL 1.218) is within 0.3% of 3B Q8_0 (PPL 1.214) but 2x faster and fits in RAM.
+
+5. **Usability threshold**: ≥10 TG t/s for interactive agentic coding. All frontier points clear this bar.
+
+### Recommendation
+
+**`qwen2.5-1.5b-Q8_0`** — the Pareto optimal choice for agentic coding + Blender on this hardware:
+- 14.9 TG t/s (usable for interactive work)
+- PPL 1.218 (near 3B quality)
+- 1.8GB RAM (leaves room for KV cache + OS)
+- Q8_0 near-lossless quantization
+- Tool calling: confirmed working
+- Blender script generation: confirmed working
+
+## Project Structure
+
+```
+bench/
+├── models.py              # Model specs and llama.cpp paths
+├── pareto.py              # Pareto frontier analysis + ASCII visualization
+├── agent.py               # Tool-calling agent demo
+├── blender_gen.py         # Blender script generator demo
+├── speed_results.json     # Raw speed benchmark data
+├── perplexity_results.json # Raw perplexity data
+└── pareto_frontier.json   # Analyzed frontier data
 ```
 
 ## Usage
 
-```bash
-# Basic usage
-python inference.py "Your prompt here"
+### Prerequisites
 
-# With custom max tokens
-python inference.py "Write a haiku about coding" 64
+```bash
+# Build llama.cpp from source
+git clone https://github.com/ggml-org/llama.cpp.git /tmp/llama.cpp
+cd /tmp/llama.cpp
+cmake -B build -DGGML_NATIVE=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release -j$(nproc)
 ```
 
-## How it works
+### Run Pareto Analysis
 
-1. Downloads a pre-quantized GGUF model from HugFace Hub (cached locally after first run)
-2. Loads it with `ctransformers` using `gpu_layers=0` (CPU-only mode)
-3. Runs inference using llama.cpp's optimized CPU kernels (AVX2/AVX-512)
+```bash
+cd bench
+python3 pareto.py
+```
 
-## Model options
+### Run Tool-Calling Agent
 
-Any GGUF-formatted model compatible with llama.cpp will work. Smaller quantizations
-(Q4_K_M, Q5_K_M) trade quality for speed and memory. For this sandbox (~6GB RAM),
-models up to ~3B parameters at Q4 quantization are feasible.
+```bash
+python3 agent.py "List files in the current directory"
+python3 agent.py "Read the README and summarize it"
+```
 
-| Model | Size (Q4_K_M) | RAM needed |
-|-------|--------------|------------|
-| TinyLlama-1.1B | ~638 MB | ~1.5 GB |
-| Qwen2.5-0.5B | ~469 MB | ~1 GB |
-| Phi-3-mini-3.8B | ~2.2 GB | ~4 GB |
-| Llama-3.2-3B | ~2.0 GB | ~4 GB |
+### Generate Blender Scripts
+
+```bash
+python3 blender_gen.py "a red cube and a blue sphere with a camera"
+python3 blender_gen.py "a torus knot with a sun light and orbiting camera"
+```
+
+### Run Individual Inference
+
+```bash
+# Using llama-server directly
+/tmp/llama.cpp/build/bin/llama-server \
+  -m ~/.cache/huggingface/hub/models--Qwen--Qwen2.5-1.5B-Instruct-GGUF/snapshots/*/qwen2.5-1.5b-instruct-q8_0.gguf \
+  -t 5 -ngl 0 --port 8080
+
+# Then send requests
+curl http://127.0.0.1:8080/completion -H "Content-Type: application/json" \
+  -d '{"prompt": "Write a Python hello world", "n_predict": 128}'
+```
+
+## Methodology
+
+### Speed Benchmark
+- Tool: `llama-bench` with `-p 128 -n 64 -r 1`
+- Measures prompt processing (PP) and token generation (TG) throughput
+- 5 threads, CPU-only (`-ngl 0`)
+
+### Quality Benchmark
+- Tool: `llama-perplexity` on a Python code sample (~1350 tokens)
+- Lower perplexity = better code modeling
+- Context size: 512 tokens
+
+### Tool Calling Test
+- Prompt: JSON-mode tool call with 4 available tools
+- Pass criteria: valid JSON with `tool` and `arguments` keys
+
+### Blender Test
+- Prompt: generate a Blender Python script with cube, sphere, cone, light, camera
+- Pass criteria: 6/6 checks (bpy import, cube, sphere, cone, light, camera)
+
+## Download Models
+
+```bash
+python3 -c "
+from huggingface_hub import hf_hub_download
+models = [
+    ('Qwen/Qwen2.5-0.5B-Instruct-GGUF', 'qwen2.5-0.5b-instruct-q8_0.gguf'),
+    ('Qwen/Qwen2.5-0.5B-Instruct-GGUF', 'qwen2.5-0.5b-instruct-q4_k_m.gguf'),
+    ('Qwen/Qwen2.5-1.5B-Instruct-GGUF', 'qwen2.5-1.5b-instruct-q8_0.gguf'),
+    ('Qwen/Qwen2.5-1.5B-Instruct-GGUF', 'qwen2.5-1.5b-instruct-q4_k_m.gguf'),
+    ('Qwen/Qwen2.5-3B-Instruct-GGUF', 'qwen2.5-3b-instruct-q8_0.gguf'),
+    ('Qwen/Qwen2.5-3B-Instruct-GGUF', 'qwen2.5-3b-instruct-q4_k_m.gguf'),
+    ('bartowski/Llama-3.2-1B-Instruct-GGUF', 'Llama-3.2-1B-Instruct-Q8_0.gguf'),
+    ('bartowski/Llama-3.2-1B-Instruct-GGUF', 'Llama-3.2-1B-Instruct-Q4_K_M.gguf'),
+    ('bartowski/Llama-3.2-3B-Instruct-GGUF', 'Llama-3.2-3B-Instruct-Q8_0.gguf'),
+    ('bartowski/Llama-3.2-3B-Instruct-GGUF', 'Llama-3.2-3B-Instruct-Q4_K_M.gguf'),
+]
+for repo, fn in models:
+    hf_hub_download(repo_id=repo, filename=fn)
+    print(f'Downloaded: {fn}')
+"
+```

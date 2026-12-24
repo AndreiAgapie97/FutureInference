@@ -1,2 +1,0 @@
-ctransformers>=0.2.27
-huggingface-hub>=0.20.0
