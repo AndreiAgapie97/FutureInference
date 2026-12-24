@@ -1,0 +1,1240 @@
+{
+  "status": "improved_target_not_met",
+  "target_completion_tps": 100,
+  "base_runtime_commit": "3eb48dc7ea7bfedc76724ce88c37ac02825f268d",
+  "patch": {
+    "file": "patches/olmoe-reclaim-readahead.patch",
+    "sha256": "945a49ec9b294698797d753a5faf0195d517e9a476582ccf0e44d5ad67dcbf53",
+    "apply_check": "passed on a clean worktree and reproduced the tested diff byte-for-byte",
+    "independent_build": "llama-server and llama-perplexity configured, compiled, and linked without q8-tiled-moe.patch; independent llama-server passed an authenticated loopback runtime smoke",
+    "composition": "applies cleanly together with patches/q8-tiled-moe.patch",
+    "primary_performance_configuration": "q8-tiled-moe.patch plus olmoe-reclaim-readahead.patch; mode 0 is the tiled-engine control, not stock llama.cpp"
+  },
+  "host": {
+    "cpu": "Intel Xeon Platinum 8581C @ 2.30GHz",
+    "visible_cpus": 5,
+    "cgroup_cpu_max": "400000 100000",
+    "cgroup_memory_max_bytes": 4236247040,
+    "swap": false,
+    "gpu": false
+  },
+  "model": {
+    "id": "bartowski/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "file": "OLMoE-1B-7B-0924-Instruct-Q8_0.gguf",
+    "file_bytes": 7359943488,
+    "layers": 16,
+    "expert_count": 64,
+    "experts_used": 8,
+    "weights_modified": false,
+    "expert_selection_modified": false
+  },
+  "implementation": {
+    "architecture_scope": "OLMoE only",
+    "default": "mode 2 on Linux when LLAMA_MOE_ADVICE is absent; set LLAMA_MOE_ADVICE=0 to opt out",
+    "modes": {
+      "0": "disabled",
+      "1": "current-router readahead plus reclaim",
+      "2": "previous and current router readahead plus reclaim",
+      "3": "current-router MADV_WILLNEED plus reclaim",
+      "4": "previous and current router MADV_WILLNEED plus reclaim",
+      "5": "reclaim only",
+      "6": "current-router readahead only",
+      "7": "previous and current router readahead only"
+    },
+    "mechanism": "Observe router IDs after ffn_moe_topk nodes, issue readahead for exact gate/up/down expert file ranges, and MADV_DONTNEED just-used ranges at token completion. Current-router advice covers all rows; previous-router history stores only the last row per layer.",
+    "mapping_safety": "Only shared, read-only, file-backed host mappings are advised; anonymous, private, writable, non-host, and repacked tensor ranges are skipped.",
+    "callback_behavior": "Chains any user evaluation callback and leaves model math and expert selection unchanged.",
+    "debug": "LLAMA_MOE_ADVICE_DEBUG presence prints aggregate call and byte counters at context destruction.",
+    "compatibility": "OLMoE optimization and Tiny-MoE isolation tested; this is not evidence for every Q8 MoE architecture.",
+    "non_linux": "Stubs are present but were not cross-compiled."
+  },
+  "verification": {
+    "release_q8_tiled_tests": "14/14 passed after the final edits",
+    "empty_graph_regression": "fixed rows==0 router indexing; final sanitizer runs passed",
+    "final_asan_ubsan_perplexity": {
+      "returncode": 0,
+      "chunks": 3,
+      "chunk_ppl": [
+        2.641,
+        2.5692,
+        2.4461
+      ],
+      "final_ppl": 2.4461,
+      "uncertainty": 0.16243,
+      "elapsed_seconds": 247.82,
+      "timing_usage": "sanitizer validation only, not a performance comparison"
+    },
+    "final_asan_ubsan_http": {
+      "returncode": 0,
+      "authenticated_loopback_only": true,
+      "wall_seconds": 16.969079174999933,
+      "output": "Rayleigh scattering is",
+      "timing_usage": "sanitizer validation only, not a performance comparison"
+    },
+    "debug_counters_short_mode_2": {
+      "readahead_calls": 4077,
+      "readahead_bytes": 9101168640,
+      "willneed_calls": 0,
+      "reclaim_calls": 2925,
+      "reclaim_bytes": 6529536000,
+      "skipped_ranges": 0
+    },
+    "matched_harness": [
+      {
+        "configuration": "default",
+        "wall_seconds": 2.41982,
+        "output": "\nRayleigh scattering",
+        "logit_margins": [
+          16.5155563,
+          8.26683426,
+          16.4045792,
+          8.10508156
+        ]
+      },
+      {
+        "configuration": "0",
+        "wall_seconds": 2.808268,
+        "output": "\nRayleigh scattering",
+        "logit_margins": [
+          16.5155563,
+          8.26683426,
+          16.4045792,
+          8.10508156
+        ]
+      },
+      {
+        "configuration": "2",
+        "wall_seconds": 2.498344,
+        "output": "\nRayleigh scattering",
+        "logit_margins": [
+          16.5155563,
+          8.26683426,
+          16.4045792,
+          8.10508156
+        ]
+      },
+      {
+        "configuration": "debug",
+        "wall_seconds": 2.366857,
+        "output": "\nRayleigh scattering",
+        "logit_margins": [
+          16.5155563,
+          8.26683426,
+          16.4045792,
+          8.10508156
+        ]
+      },
+      {
+        "configuration": "tiling0",
+        "wall_seconds": 3.504185,
+        "output": "\nRayleigh scattering",
+        "logit_margins": [
+          16.4632111,
+          8.17087555,
+          16.3201752,
+          8.01582718
+        ]
+      },
+      {
+        "configuration": "tiling2",
+        "wall_seconds": 2.791023,
+        "output": "\nRayleigh scattering",
+        "logit_margins": [
+          16.4632111,
+          8.17087555,
+          16.3201752,
+          8.01582718
+        ]
+      }
+    ],
+    "tiny_moe_isolation": [
+      {
+        "mode": 0,
+        "wall_seconds": 0.057869,
+        "output": ". ↨the sun",
+        "logit_margins": [
+          0.181509018,
+          0.51302433,
+          1.12623405,
+          0.894333839
+        ]
+      },
+      {
+        "mode": 2,
+        "wall_seconds": 0.042482,
+        "output": ". ↨the sun",
+        "logit_margins": [
+          0.181509018,
+          0.51302433,
+          1.12623405,
+          0.894333839
+        ]
+      }
+    ]
+  },
+  "quality": {
+    "release_perplexity": {
+      "input": "bench/agent.py",
+      "chunks": 3,
+      "command": "llama-perplexity -m \"$MODEL\" -f bench/agent.py --chunks 3 -c 512 -b 2048 -ub 512 -t 5 -ngl 0 -lm mmap --no-host --no-repack",
+      "runs": [
+        {
+          "mode": 0,
+          "chunk_ppl": [
+            2.6444,
+            2.5672,
+            2.4445
+          ],
+          "final_ppl": 2.4445,
+          "uncertainty": 0.16212,
+          "elapsed_seconds": 15.57
+        },
+        {
+          "mode": 2,
+          "chunk_ppl": [
+            2.6444,
+            2.5672,
+            2.4445
+          ],
+          "final_ppl": 2.4445,
+          "uncertainty": 0.16212,
+          "elapsed_seconds": 13.88
+        },
+        {
+          "mode": 5,
+          "chunk_ppl": [
+            2.6444,
+            2.5672,
+            2.4445
+          ],
+          "final_ppl": 2.4445,
+          "uncertainty": 0.16212,
+          "elapsed_seconds": 13.41
+        }
+      ]
+    },
+    "diverse_http_outputs_identical": true
+  },
+  "performance": {
+    "method": "Authenticated loopback-only HTTP, complete non-streaming response wall time, temperature 0, seed 42, prompt cache disabled globally and per request; one warmup unless stated otherwise.",
+    "server_args": [
+      "-t",
+      "5",
+      "-ngl",
+      "0",
+      "-c",
+      "512",
+      "-b",
+      "512",
+      "-ub",
+      "512",
+      "-lm",
+      "mmap",
+      "--no-host",
+      "--no-repack",
+      "--poll",
+      "50"
+    ],
+    "balanced_short_http": {
+      "prompt": "Explain Rayleigh scattering in two sentences.",
+      "max_completion_tokens": 16,
+      "warmup_requests_per_run": 1,
+      "measured_requests_per_run": 4,
+      "run_order": [
+        0,
+        2,
+        5,
+        5,
+        2,
+        0
+      ],
+      "runs": [
+        {
+          "mode": 0,
+          "wall_seconds": [
+            4.434383840998635,
+            4.623523018999549,
+            5.247334997999133,
+            3.9730501679987356
+          ],
+          "completion_tps": [
+            3.6081675772110784,
+            3.460564581218874,
+            3.049166863960654,
+            4.027132637003514
+          ],
+          "total_tps": [
+            9.922460837330465,
+            9.516552598351904,
+            8.385208875891799,
+            11.074614751759661
+          ],
+          "mean_completion_tps": 3.5362579148485302,
+          "mean_total_tps": 9.724709265833457,
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ]
+        },
+        {
+          "mode": 2,
+          "wall_seconds": [
+            3.5308799390004424,
+            4.116606257000967,
+            4.692756465999992,
+            4.228418852999312
+          ],
+          "completion_tps": [
+            4.5314483291463725,
+            3.8866967111050186,
+            3.409509979033297,
+            3.7839203154273244
+          ],
+          "total_tps": [
+            12.461482905152524,
+            10.688415955538801,
+            9.376152442341567,
+            10.405780867425142
+          ],
+          "mean_completion_tps": 3.9028938336780032,
+          "mean_total_tps": 10.73295804261451,
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ]
+        },
+        {
+          "mode": 5,
+          "wall_seconds": [
+            3.7678391319968796,
+            4.106428438000876,
+            5.0114785869991465,
+            5.43481129599968
+          ],
+          "completion_tps": [
+            4.246465796303867,
+            3.896329923087433,
+            3.1926705307107253,
+            2.943984460284183
+          ],
+          "total_tps": [
+            11.677780939835634,
+            10.71490728849044,
+            8.779843959454494,
+            8.095957265781504
+          ],
+          "mean_completion_tps": 3.569862677596552,
+          "mean_total_tps": 9.817122363390517,
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ]
+        },
+        {
+          "mode": 5,
+          "wall_seconds": [
+            4.142341588001727,
+            4.399862832000508,
+            4.786351301998366,
+            4.679876811002032
+          ],
+          "completion_tps": [
+            3.862549637708277,
+            3.636477001880806,
+            3.3428386239262853,
+            3.4188934124046226
+          ],
+          "total_tps": [
+            10.622011503697761,
+            10.000311755172216,
+            9.192806215797285,
+            9.401956884112712
+          ],
+          "mean_completion_tps": 3.565189668979998,
+          "mean_total_tps": 9.804271589694993,
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ]
+        },
+        {
+          "mode": 2,
+          "wall_seconds": [
+            3.7557213279978896,
+            4.889565624001989,
+            4.162697312000091,
+            4.274420319001365
+          ],
+          "completion_tps": [
+            4.260166983296741,
+            3.2722743144010398,
+            3.8436616455094414,
+            3.743197628196304
+          ],
+          "total_tps": [
+            11.715459204066038,
+            8.99875436460286,
+            10.570069525150965,
+            10.293793477539836
+          ],
+          "mean_completion_tps": 3.7798251428508816,
+          "mean_total_tps": 10.394519142839926,
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ]
+        },
+        {
+          "mode": 0,
+          "wall_seconds": [
+            5.00392943100087,
+            4.84773045899783,
+            4.33158926899705,
+            4.893180979001045
+          ],
+          "completion_tps": [
+            3.19748713898224,
+            3.3005135362471605,
+            3.6937943573086494,
+            3.2698565756434457
+          ],
+          "total_tps": [
+            8.793089632201161,
+            9.076412224679691,
+            10.157934482598787,
+            8.992105583019477
+          ],
+          "mean_completion_tps": 3.365412902045374,
+          "mean_total_tps": 9.254885480624779,
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ]
+        }
+      ],
+      "summary": {
+        "0": {
+          "run_mean_total_tps": [
+            9.724709265833457,
+            9.254885480624779
+          ],
+          "run_mean_completion_tps": [
+            3.5362579148485302,
+            3.365412902045374
+          ],
+          "total_tps": {
+            "mean": 9.489797373229118,
+            "median": 9.296482411515797,
+            "sample_stddev": 0.8676790601031446,
+            "min": 8.385208875891799,
+            "max": 11.074614751759661
+          },
+          "completion_tps": {
+            "mean": 3.450835408446952,
+            "median": 3.3805390587330173,
+            "sample_stddev": 0.3155196582193255,
+            "min": 3.049166863960654,
+            "max": 4.027132637003514
+          }
+        },
+        "2": {
+          "run_mean_total_tps": [
+            10.73295804261451,
+            10.394519142839926
+          ],
+          "run_mean_completion_tps": [
+            3.9028938336780032,
+            3.7798251428508816
+          ],
+          "total_tps": {
+            "mean": 10.563738592727216,
+            "median": 10.487925196288053,
+            "sample_stddev": 1.1276293637849404,
+            "min": 8.99875436460286,
+            "max": 12.461482905152524
+          },
+          "completion_tps": {
+            "mean": 3.8413594882644424,
+            "median": 3.813790980468383,
+            "sample_stddev": 0.410047041376342,
+            "min": 3.2722743144010398,
+            "max": 4.5314483291463725
+          }
+        },
+        "5": {
+          "run_mean_total_tps": [
+            9.817122363390517,
+            9.804271589694993
+          ],
+          "run_mean_completion_tps": [
+            3.569862677596552,
+            3.565189668979998
+          ],
+          "total_tps": {
+            "mean": 9.810696976542756,
+            "median": 9.701134319642463,
+            "sample_stddev": 1.1680038841876041,
+            "min": 8.095957265781504,
+            "max": 11.677780939835634
+          },
+          "completion_tps": {
+            "mean": 3.567526173288275,
+            "median": 3.5276852071427145,
+            "sample_stddev": 0.4247286851591288,
+            "min": 2.943984460284183,
+            "max": 4.246465796303867
+          }
+        }
+      },
+      "mode_2_vs_mode_0": {
+        "total_tps": {
+          "control": 9.489797373229118,
+          "treatment": 10.563738592727216,
+          "speedup": 1.1131679821244345,
+          "improvement_percent": 11.316798212443446
+        },
+        "completion_tps": {
+          "control": 3.450835408446952,
+          "treatment": 3.8413594882644424,
+          "speedup": 1.1131679821244345,
+          "improvement_percent": 11.316798212443446
+        }
+      },
+      "mode_5_vs_mode_0_total_tps": {
+        "control": 9.489797373229118,
+        "treatment": 9.810696976542756,
+        "speedup": 1.0338152218317012,
+        "improvement_percent": 3.381522183170116
+      }
+    },
+    "diverse_prompt_http": {
+      "max_completion_tokens": 16,
+      "warmup_requests_per_run": 1,
+      "measured_requests_per_mode_and_prompt": 2,
+      "run_order_by_prompt": [[0, 2], [2, 0], [0, 2], [2, 0]],
+      "prompts": [
+        {
+          "index": 0,
+          "prompt": "Write a Python function to parse JSON safely.",
+          "modes": {
+            "0": {
+              "completion_tps": [
+                3.331906039191188,
+                3.2728694257957915
+              ],
+              "total_tps": [
+                9.162741607775768,
+                9.000390920938427
+              ],
+              "mean_completion_tps": 3.30238773249349,
+              "mean_total_tps": 9.081566264357097
+            },
+            "2": {
+              "completion_tps": [
+                3.9244178558094327,
+                3.337272697999631
+              ],
+              "total_tps": [
+                10.792149103475941,
+                9.177499919498986
+              ],
+              "mean_completion_tps": 3.630845276904532,
+              "mean_total_tps": 9.984824511487464
+            }
+          },
+          "outputs_identical_between_modes": true
+        },
+        {
+          "index": 1,
+          "prompt": "Explain how TCP congestion control works.",
+          "modes": {
+            "0": {
+              "completion_tps": [
+                3.5337289978115924,
+                3.3047494168643508
+              ],
+              "total_tps": [
+                9.496896681618654,
+                8.881514057822944
+              ],
+              "mean_completion_tps": 3.419239207337972,
+              "mean_total_tps": 9.1892053697208
+            },
+            "2": {
+              "completion_tps": [
+                3.8795290409461165,
+                3.652378740230229
+              ],
+              "total_tps": [
+                10.426234297542688,
+                9.81576786436874
+              ],
+              "mean_completion_tps": 3.7659538905881726,
+              "mean_total_tps": 10.121001080955715
+            }
+          },
+          "outputs_identical_between_modes": true
+        },
+        {
+          "index": 2,
+          "prompt": "Generate a Blender script for a red cube.",
+          "modes": {
+            "0": {
+              "completion_tps": [
+                3.6815797521371385,
+                3.260240099898367
+              ],
+              "total_tps": [
+                10.354443052885703,
+                9.169425280964157
+              ],
+              "mean_completion_tps": 3.470909926017753,
+              "mean_total_tps": 9.76193416692493
+            },
+            "2": {
+              "completion_tps": [
+                4.380106196059327,
+                3.8623789219568003
+              ],
+              "total_tps": [
+                12.319048676416855,
+                10.8629407180035
+              ],
+              "mean_completion_tps": 4.1212425590080635,
+              "mean_total_tps": 11.590994697210178
+            }
+          },
+          "outputs_identical_between_modes": true
+        },
+        {
+          "index": 3,
+          "prompt": "Review this code for race conditions: void add(int *p) { ++*p; }",
+          "modes": {
+            "0": {
+              "completion_tps": [
+                3.706936793581074,
+                3.5446313608908326
+              ],
+              "total_tps": [
+                12.742595227934942,
+                12.184670303062237
+              ],
+              "mean_completion_tps": 3.625784077235953,
+              "mean_total_tps": 12.46363276549859
+            },
+            "2": {
+              "completion_tps": [
+                4.360978158342235,
+                4.074027707111397
+              ],
+              "total_tps": [
+                14.99086241930143,
+                14.004470243195428
+              ],
+              "mean_completion_tps": 4.217502932726816,
+              "mean_total_tps": 14.497666331248428
+            }
+          },
+          "outputs_identical_between_modes": true
+        }
+      ],
+      "summary": {
+        "0": {
+          "total_tps": {
+            "mean": 10.124084641625354,
+            "median": 9.333160981291407,
+            "sample_stddev": 1.520867461625666,
+            "min": 8.881514057822944,
+            "max": 12.742595227934942
+          },
+          "completion_tps": {
+            "mean": 3.454580235771292,
+            "median": 3.4328175185013903,
+            "sample_stddev": 0.1843410984490031,
+            "min": 3.260240099898367,
+            "max": 3.706936793581074
+          }
+        },
+        "2": {
+          "total_tps": {
+            "mean": 11.548621655225446,
+            "median": 10.827544910739721,
+            "sample_stddev": 2.04942272554665,
+            "min": 9.177499919498986,
+            "max": 14.99086241930143
+          },
+          "completion_tps": {
+            "mean": 3.933886164806896,
+            "median": 3.901973448377775,
+            "sample_stddev": 0.3473391157992998,
+            "min": 3.337272697999631,
+            "max": 4.380106196059327
+          }
+        }
+      },
+      "mode_2_vs_mode_0": {
+        "total_tps": {
+          "control": 10.124084641625354,
+          "treatment": 11.548621655225446,
+          "speedup": 1.1407077344793308,
+          "improvement_percent": 14.070773447933082
+        },
+        "completion_tps": {
+          "control": 3.454580235771292,
+          "treatment": 3.933886164806896,
+          "speedup": 1.1387450562220307,
+          "improvement_percent": 13.87450562220307
+        }
+      }
+    },
+    "long_http": {
+      "prompt_file": "bench/olmoe_long_prompt.txt",
+      "prompt_sha256": "fbe8547e24dd4ff599cbabe6651992fb560c4ec480fea726674dd62835a918f5",
+      "max_completion_tokens": 64,
+      "measured_requests_per_run": 2,
+      "runs": [
+        {
+          "mode": 0,
+          "wall_seconds": [
+            14.470761087999563,
+            14.220800585000688
+          ],
+          "completion_tps": [
+            4.422711397887321,
+            4.500449859869609
+          ],
+          "total_tps": [
+            13.199029328069974,
+            13.431030050548364
+          ],
+          "mean_completion_tps": 4.461580628878465,
+          "mean_total_tps": 13.315029689309169,
+          "outputs": [
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths (blue and green) more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named after the",
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths, like blue and violet light, more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named"
+          ],
+          "artifact": "http-advice-0-long-repeat.json"
+        },
+        {
+          "mode": 0,
+          "wall_seconds": [
+            12.951099742000224,
+            13.050949656997545
+          ],
+          "completion_tps": [
+            4.941665285184157,
+            4.9038577024688035
+          ],
+          "total_tps": [
+            14.747782335471468,
+            14.634950330805335
+          ],
+          "mean_completion_tps": 4.92276149382648,
+          "mean_total_tps": 14.6913663331384,
+          "outputs": [
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths (blue and green) more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named after the",
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths, like blue and violet light, more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named"
+          ],
+          "artifact": "http-advice-0-long.json"
+        },
+        {
+          "mode": 1,
+          "wall_seconds": [
+            11.638296927001647,
+            13.332405475000996
+          ],
+          "completion_tps": [
+            5.499086369889361,
+            4.800334052246129
+          ],
+          "total_tps": [
+            16.411335885138563,
+            14.32599693717204
+          ],
+          "mean_completion_tps": 5.149710211067745,
+          "mean_total_tps": 15.368666411155301,
+          "outputs": [
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths (blue and green) more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named after the",
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths, like blue and violet light, more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named"
+          ],
+          "artifact": "http-advice-1-long.json"
+        },
+        {
+          "mode": 2,
+          "wall_seconds": [
+            11.43658075300118,
+            12.861240365000413
+          ],
+          "completion_tps": [
+            5.596078179503534,
+            4.9761918900267705
+          ],
+          "total_tps": [
+            16.700795816955857,
+            14.850822671798644
+          ],
+          "mean_completion_tps": 5.286135034765152,
+          "mean_total_tps": 15.77580924437725,
+          "outputs": [
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths (blue and green) more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named after the",
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths, like blue and violet light, more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named"
+          ],
+          "artifact": "http-advice-2-long-repeat.json"
+        },
+        {
+          "mode": 2,
+          "wall_seconds": [
+            13.083426222998241,
+            13.364397833000112
+          ],
+          "completion_tps": [
+            4.891685015007754,
+            4.788842774641717
+          ],
+          "total_tps": [
+            14.598622466663768,
+            14.291702655571372
+          ],
+          "mean_completion_tps": 4.840263894824735,
+          "mean_total_tps": 14.44516256111757,
+          "outputs": [
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths (blue and green) more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named after the",
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths, like blue and violet light, more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named"
+          ],
+          "artifact": "http-advice-2-long.json"
+        },
+        {
+          "mode": 5,
+          "wall_seconds": [
+            12.9290692579998,
+            12.533402408000256
+          ],
+          "completion_tps": [
+            4.9500856343855,
+            5.106354836189402
+          ],
+          "total_tps": [
+            14.772911815119226,
+            15.239277714252745
+          ],
+          "mean_completion_tps": 5.028220235287451,
+          "mean_total_tps": 15.006094764685987,
+          "outputs": [
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths (blue and green) more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named after the",
+            "Rayleigh scattering is a type of scattering that occurs when light, primarily in the visible spectrum, interacts with small particles, such as air molecules. It results in the scattering of shorter wavelengths, like blue and violet light, more strongly than longer wavelengths, causing the sky to appear blue during the day. This phenomenon is named"
+          ],
+          "artifact": "http-advice-5-long-repeat.json"
+        }
+      ],
+      "conclusion": "Noisy and order-dependent; initial mode 2 trailed mode 0 while a later mode 2 run led. These cycles are retained as counterexamples and are not the acceptance evidence."
+    },
+    "continuous_batch": {
+      "method": "Authenticated loopback-only HTTP with simultaneous unique requests; aggregate completion and prompt+completion throughput over complete response wall time.",
+      "groups": [
+        {
+          "parallel_sequences": 16,
+          "max_completion_tokens_per_sequence": 16,
+          "warmup_rounds_per_run": 1,
+          "measured_rounds_per_run": 2,
+          "run_order": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            2,
+            2,
+            0
+          ],
+          "runs": [
+            {
+              "mode": 0,
+              "wall_seconds": [
+                7.009432924001885,
+                7.757885900999099
+              ],
+              "completion_tps": [
+                18.261106338816514,
+                16.49934036584832
+              ],
+              "total_tps": [
+                50.21804243174542,
+                45.37318600608288
+              ],
+              "mean_completion_tps": 17.380223352332415,
+              "mean_total_tps": 47.79561421891415
+            },
+            {
+              "mode": 0,
+              "wall_seconds": [
+                7.870665187001578,
+                8.092377783999837
+              ],
+              "completion_tps": [
+                16.262920218152882,
+                15.817353491958846
+              ],
+              "total_tps": [
+                44.72303059992043,
+                43.497722102886826
+              ],
+              "mean_completion_tps": 16.040136855055863,
+              "mean_total_tps": 44.11037635140363
+            },
+            {
+              "mode": 0,
+              "wall_seconds": [
+                8.684430216999317,
+                9.44567178899888
+              ],
+              "completion_tps": [
+                29.47804215167662,
+                27.102360289307992
+              ],
+              "total_tps": [
+                81.0646159171107,
+                74.53149079559698
+              ],
+              "mean_completion_tps": 28.290201220492307,
+              "mean_total_tps": 77.79805335635385
+            },
+            {
+              "mode": 0,
+              "wall_seconds": [
+                8.553766419001477,
+                9.240011361998768
+              ],
+              "completion_tps": [
+                29.928336531532754,
+                27.705593637346237
+              ],
+              "total_tps": [
+                82.30292546171508,
+                76.19038250270215
+              ],
+              "mean_completion_tps": 28.816965084439495,
+              "mean_total_tps": 79.24665398220861
+            },
+            {
+              "mode": 2,
+              "wall_seconds": [
+                5.99686442699749,
+                6.566589772999578
+              ],
+              "completion_tps": [
+                21.34448786665118,
+                19.49261403937685
+              ],
+              "total_tps": [
+                58.69734163329074,
+                53.60468860828633
+              ],
+              "mean_completion_tps": 20.418550953014012,
+              "mean_total_tps": 56.151015120788536
+            },
+            {
+              "mode": 2,
+              "wall_seconds": [
+                6.4196796149990405,
+                6.575644591997843
+              ],
+              "completion_tps": [
+                19.93868972852458,
+                19.465772246232433
+              ],
+              "total_tps": [
+                54.8313967534426,
+                53.53087367713919
+              ],
+              "mean_completion_tps": 19.702230987378506,
+              "mean_total_tps": 54.181135215290894
+            },
+            {
+              "mode": 2,
+              "wall_seconds": [
+                8.329465142000117,
+                8.246404804998747
+              ],
+              "completion_tps": [
+                30.734266322714674,
+                31.043831348761795
+              ],
+              "total_tps": [
+                84.51923238746535,
+                85.37053620909494
+              ],
+              "mean_completion_tps": 30.889048835738237,
+              "mean_total_tps": 84.94488429828014
+            },
+            {
+              "mode": 2,
+              "wall_seconds": [
+                8.051450773000397,
+                8.406008276000648
+              ],
+              "completion_tps": [
+                31.795512040943752,
+                30.454407323257822
+              ],
+              "total_tps": [
+                87.43765811259532,
+                83.74962013895902
+              ],
+              "mean_completion_tps": 31.124959682100787,
+              "mean_total_tps": 85.59363912577717
+            }
+          ],
+          "summary": {
+            "0": {
+              "run_mean_total_tps": [
+                47.79561421891415,
+                44.11037635140363,
+                77.79805335635385,
+                79.24665398220861
+              ],
+              "run_mean_completion_tps": [
+                17.380223352332415,
+                16.040136855055863,
+                28.290201220492307,
+                28.816965084439495
+              ],
+              "total_tps": {
+                "mean": 62.237674477220054,
+                "median": 62.3747666136712,
+                "sample_stddev": 17.686617592360694,
+                "min": 43.497722102886826,
+                "max": 82.30292546171508
+              },
+              "completion_tps": {
+                "mean": 22.63188162808002,
+                "median": 22.681733314062253,
+                "sample_stddev": 6.43149730631298,
+                "min": 15.817353491958846,
+                "max": 29.928336531532754
+              }
+            },
+            "2": {
+              "run_mean_total_tps": [
+                56.151015120788536,
+                54.181135215290894,
+                84.94488429828014,
+                85.59363912577717
+              ],
+              "run_mean_completion_tps": [
+                20.418550953014012,
+                19.702230987378506,
+                30.889048835738237,
+                31.124959682100787
+              ],
+              "total_tps": {
+                "mean": 70.21766844003419,
+                "median": 71.22348088612488,
+                "sample_stddev": 16.202651452203177,
+                "min": 53.53087367713919,
+                "max": 87.43765811259532
+              },
+              "completion_tps": {
+                "mean": 25.533697614557887,
+                "median": 25.899447594954502,
+                "sample_stddev": 5.89187325534661,
+                "min": 19.465772246232433,
+                "max": 31.795512040943752
+              }
+            }
+          },
+          "mode_2_vs_mode_0": {
+            "completion_tps": {
+              "control": 22.63188162808002,
+              "treatment": 25.533697614557887,
+              "speedup": 1.1282180613244945,
+              "improvement_percent": 12.821806132449453
+            },
+            "total_tps": {
+              "control": 62.237674477220054,
+              "treatment": 70.21766844003419,
+              "speedup": 1.1282180613244945,
+              "improvement_percent": 12.821806132449453
+            }
+          }
+        },
+        {
+          "parallel_sequences": 16,
+          "max_completion_tokens_per_sequence": 32,
+          "warmup_rounds_per_run": 1,
+          "measured_rounds_per_run": 2,
+          "run_order": [
+            0,
+            2,
+            2,
+            0
+          ],
+          "runs": [
+            {
+              "mode": 0,
+              "wall_seconds": [
+                19.846200411997415,
+                19.058066300000064
+              ],
+              "completion_tps": [
+                25.798389080586226,
+                26.865264919347997
+              ],
+              "total_tps": [
+                48.371979526099175,
+                50.3723717237775
+              ],
+              "mean_completion_tps": 26.331826999967113,
+              "mean_total_tps": 49.372175624938336
+            },
+            {
+              "mode": 0,
+              "wall_seconds": [
+                20.242374089000805,
+                18.04257802199936
+              ],
+              "completion_tps": [
+                25.293475841759484,
+                28.377319437151225
+              ],
+              "total_tps": [
+                47.42526720329903,
+                53.20747394465855
+              ],
+              "mean_completion_tps": 26.835397639455355,
+              "mean_total_tps": 50.31637057397879
+            },
+            {
+              "mode": 2,
+              "wall_seconds": [
+                16.959444410000287,
+                15.875291260999802
+              ],
+              "completion_tps": [
+                30.18966822392452,
+                32.251376783102565
+              ],
+              "total_tps": [
+                56.60562791985848,
+                60.4713314683173
+              ],
+              "mean_completion_tps": 31.220522503513543,
+              "mean_total_tps": 58.53847969408789
+            },
+            {
+              "mode": 2,
+              "wall_seconds": [
+                18.244218674000876,
+                15.648581058001582
+              ],
+              "completion_tps": [
+                28.06368467451178,
+                32.71862145853788
+              ],
+              "total_tps": [
+                52.61940876470958,
+                61.34741523475853
+              ],
+              "mean_completion_tps": 30.39115306652483,
+              "mean_total_tps": 56.98341199973406
+            }
+          ],
+          "summary": {
+            "0": {
+              "run_mean_total_tps": [
+                49.372175624938336,
+                50.31637057397879
+              ],
+              "run_mean_completion_tps": [
+                26.331826999967113,
+                26.835397639455355
+              ],
+              "total_tps": {
+                "mean": 49.84427309945856,
+                "median": 49.372175624938336,
+                "sample_stddev": 2.556641414953834,
+                "min": 47.42526720329903,
+                "max": 53.20747394465855
+              },
+              "completion_tps": {
+                "mean": 26.583612319711232,
+                "median": 26.331826999967113,
+                "sample_stddev": 1.3635420879753761,
+                "min": 25.293475841759484,
+                "max": 28.377319437151225
+              }
+            },
+            "2": {
+              "run_mean_total_tps": [
+                58.53847969408789,
+                56.98341199973406
+              ],
+              "run_mean_completion_tps": [
+                31.220522503513543,
+                30.39115306652483
+              ],
+              "total_tps": {
+                "mean": 57.76094584691097,
+                "median": 58.53847969408789,
+                "sample_stddev": 3.9991297372851284,
+                "min": 52.61940876470958,
+                "max": 61.34741523475853
+              },
+              "completion_tps": {
+                "mean": 30.805837785019186,
+                "median": 31.220522503513543,
+                "sample_stddev": 2.1328691932187347,
+                "min": 28.06368467451178,
+                "max": 32.71862145853788
+              }
+            }
+          },
+          "mode_2_vs_mode_0": {
+            "completion_tps": {
+              "control": 26.583612319711232,
+              "treatment": 30.805837785019186,
+              "speedup": 1.1588281312008624,
+              "improvement_percent": 15.882813120086237
+            },
+            "total_tps": {
+              "control": 49.84427309945856,
+              "treatment": 57.76094584691097,
+              "speedup": 1.1588281312008621,
+              "improvement_percent": 15.882813120086215
+            }
+          }
+        }
+      ]
+    }
+  },
+  "roofline": {
+    "active_expert_bytes_per_token": 855638016,
+    "active_macs_per_token": 805306368,
+    "required_expert_weight_GBps_at_100_tps": 85.5638016,
+    "best_observed_full_line_mapped_GBps": 69.95,
+    "direct_io_observed_GBps_range": [
+      4.048453,
+      4.488325
+    ],
+    "conclusion": "Mode 2 reduces paging stalls but does not reduce active bytes or MACs; 100 t/s remains unsupported on this host and intact model."
+  },
+  "limitations": [
+    "Single-sequence completion throughput remains far below 100 t/s.",
+    "Long single-sequence HTTP results are noisy and do not show a consistent win.",
+    "Benefits are workload- and host-dependent; reclaim can increase later fault costs.",
+    "The optimization is Linux-specific and OLMoE-specific.",
+    "The callback is installed for selected modes even when a load configuration has no eligible ranges; non-mmap/repacked deployments can use mode 0 to avoid callback overhead.",
+    "Non-Linux stubs were not cross-compiled."
+  ]
+}

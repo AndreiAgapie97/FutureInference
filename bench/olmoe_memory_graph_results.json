@@ -1324,9 +1324,10 @@
   },
   "decisions": {
     "custom_tiled_engine": "Retained unchanged; large-batch improvement only, one-row decode remains stock",
-    "previous_top8_prefetch": "Modest diagnostic late-decode improvement on the repeated prompt, but reduced diverse-prompt coverage and no production integration without an authoritative full-cycle win",
-    "previous_top4_and_top16": "Rejected; worse wall time or more faults/reclaim than top-8/control",
-    "current_router_and_down_only_prefetch": "Rejected as a general win; mixed cold/warm results and warm regressions",
+    "router_aware_reclaim_readahead": "Retained as a modest OLMoE/Linux paging optimization; double-digit controlled short, diverse-prompt, and batch gains with matching tested outputs and release PPL, but 100 t/s remains unmet and long HTTP is noisy; see olmoe_reclaim_readahead_results.json",
+    "previous_top8_prefetch": "Prefetch-only diagnostic with modest late-decode improvement on the repeated prompt, reduced diverse-prompt coverage, and no production integration without an authoritative full-cycle win; the later combined reclaim/readahead mechanism is evaluated separately",
+    "previous_top4_and_top16": "Rejected as prefetch-only variants; worse wall time or more faults/reclaim than top-8/control",
+    "current_router_and_down_only_prefetch": "Rejected as prefetch-only general wins; mixed cold/warm results and warm regressions",
     "random_fadvise_and_madvise": "Rejected decisively; disables useful readahead and causes massive major-fault amplification",
     "static_or_dynamic_expert_residency": "Not pursued as an 11x path; diverse held-out static hits are below LRU and the offline oracle gap is small",
     "activation_fusion": "Not pursued as the primary next step; SWIGLU and graph barriers are small relative to expert projection/fault time",

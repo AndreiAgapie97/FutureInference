@@ -2,15 +2,17 @@
 
 ## Result
 
-**The 100 token/s target is not supported by any measured intact-model path on this host.** The deeper investigation changed the diagnosis: single-token decode is dominated by expert-weight delivery, page faults, and reclaim—not by missing SIMD instructions, SWIGLU, or graph-barrier overhead alone.
+**The 100 token/s target is not supported by any measured intact-model path on this host.** The deeper investigation changed the diagnosis: single-token decode is dominated by expert-weight delivery, page faults, and reclaim—not by missing SIMD instructions, SWIGLU, or graph-barrier overhead alone. This ceiling does not mean that further incremental improvement is impossible.
 
-No new runtime patch is retained. The existing custom tiled engine remains useful for prompt processing and batching, but it does not substantially improve one-row decode:
+Two runtime patches are retained. The custom tiled engine remains useful for prompt processing and batching, but it does not substantially improve one-row decode. A later router-aware reclaim/readahead patch does improve full-cycle and batch throughput:
 
 - Microbenchmark prompt processing: **33.49 → 47.07 t/s** (**1.41×**).
 - Controlled 127-token refill: **27.96–28.79 → 43.06–52.86 prompt t/s**; perplexity elapsed time **27.57s → 14.85s**.
 - Short full-cycle completion throughput: **4.72 → 5.17 t/s mean**.
 - Long full-cycle total throughput: **12.11–12.64 → 13.21–14.11 t/s**.
 - Single-row decode remains on the stock path because forced one-row tiling was slower.
+- Router-aware previous/current readahead plus reclaim: balanced short HTTP **9.4898 → 10.5637 total t/s mean** (**+11.32%**), four-prompt mean **10.1241 → 11.5486** (**+14.07%**), and 16-sequence/32-token aggregate completion **26.5836 → 30.8058 t/s** (**+15.88%**).
+- The same advice patch preserved release PPL **2.4445 ± 0.16212** and matching tested outputs, but single-sequence completion remained only **3.84 t/s** in the balanced test and long HTTP runs were noisy.
 
 All results here preserve the complete **16-layer, top-8-of-64-expert Q8_0 model**. Skipping layers/experts or accepting destructive quality loss is outside scope.
 
@@ -100,6 +102,12 @@ Changing the GGUF mapping from sequential to random file/VMA advice was decisive
 
 Sequential readahead is essential when each selected expert matrix is contiguous. Disabling it turns readahead-assisted faults into massive individual page-fault amplification. The existing sequential behavior remains unchanged.
 
+### Combined router-aware readahead and reclaim
+
+The earlier prefetch-only negative results do not cover the later combined mechanism. The retained OLMoE-only Linux callback issues exact current/previous-router `readahead(2)` requests and reclaims just-used clean file pages with `MADV_DONTNEED` at token completion. Restricting advice to shared, read-only, file-backed host mappings avoids discarding anonymous or repacked data.
+
+Unlike prefetch alone, the combination produced repeatable full-cycle and batch gains with unchanged tested outputs and release PPL. Reclaim-only mode 5 was much weaker (**+3.38%** in the balanced short test) than previous/current readahead plus reclaim mode 2 (**+11.32%**). Long single-sequence HTTP remained inconsistent, so the mechanism is retained as a modest paging optimization rather than presented as a solution to the roofline. Full methods, all cycles, and counterexamples are in [`olmoe_reclaim_readahead.md`](olmoe_reclaim_readahead.md) and [`olmoe_reclaim_readahead_results.json`](olmoe_reclaim_readahead_results.json).
+
 ## Router locality and residency bounds
 
 Eight distinct prompts produced **3,824 generation token-layer rows** and **3,696 adjacent rows**. This matters because the older three-cycle Rayleigh trace is token-for-token identical across cycles; static hot-set measurements on that trace only memorize one sequence and are not generalization evidence.
@@ -155,9 +163,11 @@ Packing was therefore a performance tie, not a win, and expert-pipelined integra
 
 ## Decision
 
-The retained custom engine is a substantial **prompt/batch** improvement, but not a substantial single-token decode improvement. The biased-SoA and expert-major layout prototypes also failed their performance acceptance criteria. On this host, the measured read and dot floors, fault/reclaim counters, diverse-router bounds, and weight entropy all oppose the 100 t/s goal for the intact Q8_0 model.
+The retained custom engine is a substantial **prompt/batch** improvement, but not a substantial single-token decode improvement. The later router-aware reclaim/readahead mechanism is a real **double-digit full-cycle and batch improvement** in the controlled short, diverse-prompt, and batch suites, while preserving tested outputs and release PPL. It still leaves single-sequence completion far below 100 t/s and does not produce a consistent long-HTTP win. The biased-SoA and expert-major layout prototypes failed their performance acceptance criteria.
 
-Further progress toward that goal requires changing at least one constraint: fewer bytes moved through lower precision or structured compression with accepted quality loss, fewer active experts/layers, a different model, or hardware with more memory and bandwidth. Those are different tradeoffs and must not be presented as intact-Q8_0 optimizations.
+Thus the evidence supports both conclusions: **incremental intact-model improvement was achieved**, and **100 t/s remains unsupported on this host/model configuration**. The measured read and dot floors, fault/reclaim counters, diverse-router bounds, active-byte budget, and weight entropy all oppose the 100 t/s goal.
+
+Reaching that goal requires changing at least one constraint: fewer bytes moved through lower precision or structured compression with accepted quality loss, fewer active experts/layers, a different model, or hardware with more memory and bandwidth. Those are different tradeoffs and must not be presented as intact-Q8_0 optimizations.
 
 Exact values and raw round summaries are in [`olmoe_memory_graph_results.json`](olmoe_memory_graph_results.json).
 

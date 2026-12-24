@@ -102,7 +102,20 @@ A second architecture, `Tiny-Moe.Q8_0.gguf` with 12 layers and 2 experts, also p
 
 ### Deep memory and graph profile
 
-The follow-up decode profile measured **855.6 MB of active expert weights per token** and found that page faults/reclaim dominate real single-token inference. Best warm full-working-set rounds took **13.41 ms for cache-line reads** and **23.46–23.94 ms for stock dots**, already above the 10 ms/token budget before attention or serving work. Diverse-prompt router traces, prefetch A/B tests, residency bounds, and lossless weight-entropy checks did not reveal an intact-model path to 100 t/s. Follow-up offline-biased SoA VNNI and expert-major packing prototypes were also rejected as slower or tied. No rejected experimental patch is retained; see [`bench/olmoe_memory_graph.md`](bench/olmoe_memory_graph.md) and [`bench/olmoe_memory_graph_results.json`](bench/olmoe_memory_graph_results.json).
+The follow-up decode profile measured **855.6 MB of active expert weights per token** and found that page faults/reclaim dominate real single-token inference. Best warm full-working-set rounds took **13.41 ms for cache-line reads** and **23.46–23.94 ms for stock dots**, already above the 10 ms/token budget before attention or serving work. Diverse-prompt router traces, prefetch-only A/B tests, residency bounds, and lossless weight-entropy checks did not reveal an intact-model path to 100 t/s. Offline-biased SoA VNNI and expert-major packing prototypes were also rejected as slower or tied. See [`bench/olmoe_memory_graph.md`](bench/olmoe_memory_graph.md) and [`bench/olmoe_memory_graph_results.json`](bench/olmoe_memory_graph_results.json).
+
+### Router-aware reclaim and readahead
+
+A later OLMoE-specific Linux patch combines previous/current router `readahead(2)` with per-token `MADV_DONTNEED` for clean file-backed expert pages. Against the custom tiled-engine control, it achieved:
+
+- Balanced short HTTP: **9.49 → 10.56 total t/s mean** (**+11.32%**), with completion throughput **3.45 → 3.84 t/s**.
+- Four prompt domains: **10.12 → 11.55 total t/s mean** (**+14.07%**), with identical generated outputs in each mode pair.
+- Sixteen sequences with 32 completion tokens: **26.58 → 30.81 aggregate completion t/s** (**+15.88%**).
+- Identical release PPL **2.4445 ± 0.16212** in modes 0, 2, and 5; final ASan/UBSan perplexity and HTTP checks passed.
+
+This is a real double-digit improvement in the controlled short, diverse, and batch tests, but **100 t/s remains unmet**, especially for single-sequence generation. Long single-sequence HTTP results are noisy and retained as counterexamples. The mechanism is OLMoE-specific, defaults to mode 2 on Linux, and can be disabled with `LLAMA_MOE_ADVICE=0`; it is not universal “any Q8 MoE” support.
+
+See [`bench/olmoe_reclaim_readahead.md`](bench/olmoe_reclaim_readahead.md), [`bench/olmoe_reclaim_readahead_results.json`](bench/olmoe_reclaim_readahead_results.json), and [`patches/olmoe-reclaim-readahead.patch`](patches/olmoe-reclaim-readahead.patch).
 
 ## Project Structure
 

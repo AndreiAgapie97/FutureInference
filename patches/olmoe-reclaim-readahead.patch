@@ -1,0 +1,397 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 1638cd8..7b281c3 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -29,6 +29,7 @@ set(LLAMA_CORE_SOURCES
+     llama-kv-cache-dsv4.cpp
+     llama-memory.cpp
+     llama-moe-cache.cpp
++    llama-moe-advice.cpp
+     llama-memory-hybrid.cpp
+     llama-memory-hybrid-iswa.cpp
+     llama-memory-hybrid-idx.cpp
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index d24aa1a..ee50f5b 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -10,6 +10,7 @@
+ #include "llama-mmap.h"
+ #include "llama-model.h"
+ #include "llama-moe-cache.h"
++#include "llama-moe-advice.h"
+ #include "llama-ext.h"
+ #include "llama-sampler.h"
+ #include "llama.h"
+@@ -675,6 +676,19 @@ llama_context::llama_context(
+             throw std::runtime_error("the experts that are not in host memory need a MoE cache (moe_cache_size > 0)");
+         }
+ 
++        const char * moe_advice_env = getenv("LLAMA_MOE_ADVICE");
++        int moe_advice_mode = moe_advice_env ? atoi(moe_advice_env) : 0;
++#if defined(__linux__)
++        if (!moe_advice_env) moe_advice_mode = 2;
++        if (moe_advice_mode >= 1 && moe_advice_mode <= 7 && model.arch == LLM_ARCH_OLMOE) {
++            moe_advice = std::make_unique<llama_moe_advice>(model, cparams.cb_eval, cparams.cb_eval_user_data, moe_advice_mode);
++            cparams.cb_eval = llama_moe_advice::callback;
++            cparams.cb_eval_user_data = moe_advice.get();
++        }
++#else
++        (void)moe_advice_mode;
++#endif
++
+         sched_reserve();
+ 
+         if (!cparams.flash_attn) {
+diff --git a/src/llama-context.h b/src/llama-context.h
+index 3a6bb23..2cbabd6 100644
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -14,11 +14,13 @@
+ 
+ #include <array>
+ #include <map>
++#include <memory>
+ #include <vector>
+ 
+ struct llama_model;
+ class llama_batch_allocr;
+ class llama_moe_cache;
++class llama_moe_advice;
+ 
+ class llama_io_read_i;
+ class llama_io_write_i;
+@@ -429,6 +431,7 @@ private:
+ 
+     std::vector<swap_info> output_swaps;
+ 
++    std::unique_ptr<llama_moe_advice> moe_advice;
+     ggml_backend_sched_ptr sched;
+ 
+     // the context passed as llama_context_params::ctx_other, e.g. the target of a draft context, it must outlive this context
+diff --git a/src/llama-moe-advice.cpp b/src/llama-moe-advice.cpp
+new file mode 100644
+index 0000000..8779037
+--- /dev/null
++++ b/src/llama-moe-advice.cpp
+@@ -0,0 +1,292 @@
++#ifndef _GNU_SOURCE
++#define _GNU_SOURCE
++#endif
++
++#include "llama-moe-advice.h"
++
++#if defined(__linux__)
++
++#include "llama-arch.h"
++#include "llama-mmap.h"
++#include "llama-model.h"
++
++#include <algorithm>
++#include <cerrno>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <fcntl.h>
++#include <fstream>
++#include <set>
++#include <string>
++#include <sys/mman.h>
++#include <sys/stat.h>
++#include <sys/types.h>
++#include <unistd.h>
++#include <utility>
++#include <vector>
++
++struct llama_moe_advice::impl {
++    struct mapping {
++        uintptr_t start;
++        uintptr_t end;
++        off_t offset;
++        std::string path;
++        int fd = -1;
++    };
++
++    const llama_model & model;
++    ggml_backend_sched_eval_callback user_callback;
++    void * user_data;
++    int mode;
++    std::vector<std::pair<std::string, ggml_tensor *>> tensor_entries;
++    std::vector<mapping> mappings;
++    llama_memory_ranges pending;
++    std::vector<std::vector<int32_t>> current_ids;
++    std::vector<std::vector<int32_t>> previous_ids;
++    bool have_current = false;
++    bool have_previous = false;
++    uint64_t readahead_calls = 0;
++    uint64_t readahead_bytes = 0;
++    uint64_t willneed_calls = 0;
++    uint64_t reclaim_calls = 0;
++    uint64_t reclaim_bytes = 0;
++    uint64_t skipped_ranges = 0;
++    bool debug = false;
++
++    impl(const llama_model & model, ggml_backend_sched_eval_callback user_callback, void * user_data, int mode)
++        : model(model), user_callback(user_callback), user_data(user_data), mode(mode),
++          tensor_entries(llama_internal_get_tensor_map(&model)),
++          current_ids(model.hparams.n_layer()), previous_ids(model.hparams.n_layer()) {
++        debug = getenv("LLAMA_MOE_ADVICE_DEBUG") != nullptr;
++        std::ifstream input("/proc/self/maps");
++        std::string line;
++        while (std::getline(input, line)) {
++            unsigned long start = 0;
++            unsigned long end = 0;
++            unsigned long offset = 0;
++            unsigned long inode = 0;
++            char perms[5] = {};
++            char device[32] = {};
++            int consumed = -1;
++            if (sscanf(line.c_str(), "%lx-%lx %4s %lx %31s %lu %n", &start, &end, perms, &offset, device, &inode, &consumed) != 6 || consumed < 0) {
++                continue;
++            }
++            if (perms[0] != 'r' || perms[1] != '-' || perms[2] != '-' || perms[3] != 's') {
++                continue;
++            }
++            size_t path_start = static_cast<size_t>(consumed);
++            while (path_start < line.size() && line[path_start] == ' ') ++path_start;
++            if (path_start >= line.size() || line[path_start] == '[') continue;
++            mappings.push_back({static_cast<uintptr_t>(start), static_cast<uintptr_t>(end),
++                static_cast<off_t>(offset), line.substr(path_start), -1});
++        }
++    }
++
++    ~impl() {
++        if (debug) {
++            fprintf(stderr, "LLAMA_MOE_ADVICE_DEBUG readahead_calls=%llu readahead_bytes=%llu willneed_calls=%llu reclaim_calls=%llu reclaim_bytes=%llu skipped_ranges=%llu\n",
++                static_cast<unsigned long long>(readahead_calls), static_cast<unsigned long long>(readahead_bytes),
++                static_cast<unsigned long long>(willneed_calls), static_cast<unsigned long long>(reclaim_calls),
++                static_cast<unsigned long long>(reclaim_bytes), static_cast<unsigned long long>(skipped_ranges));
++        }
++        for (auto & mapping : mappings) {
++            if (mapping.fd >= 0) close(mapping.fd);
++        }
++    }
++
++    mapping * find_mapping(uintptr_t address) {
++        for (auto & mapping : mappings) {
++            if (address >= mapping.start && address < mapping.end) return &mapping;
++        }
++        return nullptr;
++    }
++
++    void ensure_fd(mapping & mapping) {
++        if (mapping.fd == -1) {
++            mapping.fd = open(mapping.path.c_str(), O_RDONLY | O_CLOEXEC);
++            if (mapping.fd < 0) mapping.fd = -2;
++        }
++    }
++
++    void advise_range(const llama_memory_range & range, bool prefetch) {
++        if (!range.addr || range.size == 0) {
++            ++skipped_ranges;
++            return;
++        }
++        const uintptr_t pointer = reinterpret_cast<uintptr_t>(range.addr);
++        mapping * map = find_mapping(pointer);
++        if (!map) {
++            ++skipped_ranges;
++            return;
++        }
++        const size_t page = static_cast<size_t>(sysconf(_SC_PAGESIZE));
++        uintptr_t first = pointer / page * page;
++        uintptr_t last = (pointer + range.size + page - 1) / page * page;
++        first = std::max(first, map->start);
++        last = std::min(last, map->end);
++        if (first >= last) {
++            ++skipped_ranges;
++            return;
++        }
++        if (prefetch && (mode == 1 || mode == 2 || mode == 6 || mode == 7)) {
++            ensure_fd(*map);
++            if (map->fd >= 0 && readahead(map->fd, map->offset + static_cast<off_t>(first - map->start), last - first) >= 0) {
++                ++readahead_calls;
++                readahead_bytes += last - first;
++            } else {
++                ++skipped_ranges;
++            }
++        } else if (prefetch) {
++            if (madvise(reinterpret_cast<void *>(first), last - first, MADV_WILLNEED) == 0) {
++                ++willneed_calls;
++            } else {
++                ++skipped_ranges;
++            }
++        } else {
++            if (madvise(reinterpret_cast<void *>(first), last - first, MADV_DONTNEED) == 0) {
++                ++reclaim_calls;
++                reclaim_bytes += last - first;
++            } else {
++                ++skipped_ranges;
++            }
++        }
++    }
++
++    void advise_ranges(const llama_memory_ranges & ranges, bool prefetch) {
++        for (const auto & range : ranges) advise_range(range, prefetch);
++    }
++
++    ggml_tensor * find_tensor(const char * name) {
++        for (const auto & entry : tensor_entries) {
++            if (entry.first == name) return entry.second;
++        }
++        return nullptr;
++    }
++
++    static size_t element_offset(const ggml_tensor * tensor, int64_t index) {
++        size_t offset = 0;
++        for (int i = 0; i < GGML_MAX_DIMS; ++i) {
++            const int64_t coordinate = index % tensor->ne[i];
++            index /= tensor->ne[i];
++            offset += coordinate * tensor->nb[i];
++        }
++        return offset;
++    }
++
++    static int32_t read_id(const ggml_tensor * tensor, int64_t index) {
++        int32_t value = -1;
++        const size_t offset = element_offset(tensor, index);
++        if (ggml_backend_buffer_is_host(tensor->buffer)) {
++            memcpy(&value, static_cast<const uint8_t *>(tensor->data) + offset, sizeof(value));
++        } else {
++            ggml_backend_tensor_get(tensor, &value, offset, sizeof(value));
++        }
++        return value;
++    }
++
++    void prefetch_ids(int layer, const std::vector<int32_t> & ids, bool append_pending) {
++        llama_memory_ranges ranges;
++        std::set<int32_t> unique(ids.begin(), ids.end());
++        for (const char * kind : {"gate", "up", "down"}) {
++            char name[128];
++            snprintf(name, sizeof(name), "blk.%d.ffn_%s_exps.weight", layer, kind);
++            ggml_tensor * tensor = find_tensor(name);
++            if (!tensor || !tensor->data || !tensor->buffer || tensor->extra ||
++                    !ggml_backend_buffer_is_host(tensor->buffer) || tensor->ne[2] <= 0) {
++                continue;
++            }
++            const size_t expert_bytes = tensor->nb[2];
++            const auto * base = static_cast<const uint8_t *>(tensor->data);
++            for (const int32_t id : unique) {
++                if (id < 0 || id >= tensor->ne[2]) continue;
++                llama_memory_range range{base + static_cast<size_t>(id) * expert_bytes, expert_bytes};
++                ranges.push_back(range);
++                if (append_pending && mode >= 1 && mode <= 5) pending.push_back(range);
++            }
++        }
++        if (mode != 5) advise_ranges(ranges, true);
++    }
++
++    void finish_token() {
++        if (!have_current) return;
++        if (mode >= 1 && mode <= 5) advise_ranges(pending, false);
++        pending.clear();
++        previous_ids = current_ids;
++        have_previous = true;
++        have_current = false;
++        for (auto & ids : current_ids) ids.clear();
++    }
++
++    bool wants(const ggml_tensor * tensor) const {
++        return strncmp(tensor->name, "ffn_moe_topk-", 13) == 0 || strcmp(tensor->name, "result_output") == 0;
++    }
++
++    bool after(ggml_tensor * tensor) {
++        if (strcmp(tensor->name, "result_output") == 0) {
++            finish_token();
++            return true;
++        }
++        int layer = -1;
++        int end = 0;
++        if (sscanf(tensor->name, "ffn_moe_topk-%d%n", &layer, &end) != 1 || tensor->name[end] != '\0' ||
++                layer < 0 || layer >= static_cast<int>(current_ids.size()) || tensor->type != GGML_TYPE_I32 || !tensor->data) {
++            return true;
++        }
++        if (layer == 0 && have_current) finish_token();
++        const int64_t n_ids = tensor->ne[0];
++        const int64_t count = ggml_nelements(tensor);
++        if (n_ids <= 0 || count <= 0 || count % n_ids != 0) return true;
++        const int64_t rows = count / n_ids;
++        std::vector<int32_t> ids(count);
++        for (int64_t i = 0; i < count; ++i) ids[i] = read_id(tensor, i);
++        auto & last = current_ids[layer];
++        last.resize(n_ids);
++        for (int64_t i = 0; i < n_ids; ++i) last[i] = ids[(rows - 1) * n_ids + i];
++        if (layer == 0 && have_previous && (mode == 2 || mode == 4 || mode == 7)) {
++            for (size_t previous_layer = 0; previous_layer < previous_ids.size(); ++previous_layer) {
++                if (!previous_ids[previous_layer].empty()) {
++                    prefetch_ids(static_cast<int>(previous_layer), previous_ids[previous_layer], false);
++                }
++            }
++        }
++        prefetch_ids(layer, ids, true);
++        have_current = true;
++        return true;
++    }
++};
++
++llama_moe_advice::llama_moe_advice(
++    const llama_model & model,
++    ggml_backend_sched_eval_callback user_callback,
++    void * user_data,
++    int mode) : pimpl(std::make_unique<impl>(model, user_callback, user_data, mode)) {}
++
++llama_moe_advice::~llama_moe_advice() = default;
++
++bool llama_moe_advice::callback(ggml_tensor * tensor, bool ask, void * user_data) {
++    auto * self = static_cast<llama_moe_advice *>(user_data);
++    auto * state = self->pimpl.get();
++    if (!tensor) return true;
++    if (ask) {
++        const bool user_result = state->user_callback ? state->user_callback(tensor, true, state->user_data) : true;
++        return user_result || state->wants(tensor);
++    }
++    bool internal_result = true;
++    if (state->wants(tensor)) internal_result = state->after(tensor);
++    const bool user_result = state->user_callback ? state->user_callback(tensor, false, state->user_data) : true;
++    return internal_result && user_result;
++}
++
++#else
++
++struct llama_moe_advice::impl {};
++
++llama_moe_advice::llama_moe_advice(const llama_model &, ggml_backend_sched_eval_callback, void *, int) {}
++llama_moe_advice::~llama_moe_advice() = default;
++
++bool llama_moe_advice::callback(ggml_tensor *, bool, void *) {
++    return true;
++}
++
++#endif
+diff --git a/src/llama-moe-advice.h b/src/llama-moe-advice.h
+new file mode 100644
+index 0000000..288c2a3
+--- /dev/null
++++ b/src/llama-moe-advice.h
+@@ -0,0 +1,23 @@
++#pragma once
++
++#include "ggml-backend.h"
++
++#include <memory>
++
++struct llama_model;
++
++class llama_moe_advice {
++public:
++    llama_moe_advice(
++        const llama_model & model,
++        ggml_backend_sched_eval_callback user_callback,
++        void * user_data,
++        int mode);
++    ~llama_moe_advice();
++
++    static bool callback(ggml_tensor * tensor, bool ask, void * user_data);
++
++private:
++    struct impl;
++    std::unique_ptr<impl> pimpl;
++};
