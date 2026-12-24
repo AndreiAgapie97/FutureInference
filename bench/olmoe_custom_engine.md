@@ -93,6 +93,10 @@ Verification completed:
 
 The full sanitizer suite also encounters a **pre-existing, unrelated** misaligned `uint32_t` load in the IQ3_XXS unpacker at `tiled.cpp:421`. The Q8-only sanitizer mode isolates this patch from that upstream issue.
 
+## Second-model compatibility
+
+A separate 12-layer, 2-expert Q8_0 model also passed. Prompt processing increased from **676.04 to 1646.01 t/s**, and the perplexity pass dropped from **3.09s to 1.14s** with PPL within noise. Disabling tiling reproduced stock output and every PPL chunk exactly. This validates another architecture while retaining the eligibility limits and non-bit-identical accumulation caveat. See [`q8_moe_compatibility.md`](q8_moe_compatibility.md).
+
 ## Build and reproduce
 
 Apply the patch to a clean llama.cpp worktree at the commit named above, then build:

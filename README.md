@@ -98,6 +98,8 @@ Single-sequence generation remains far below 100 t/s; short full cycles measured
 
 See [`bench/olmoe_custom_engine.md`](bench/olmoe_custom_engine.md) for implementation details and reproduction steps, [`bench/olmoe_custom_engine_results.json`](bench/olmoe_custom_engine_results.json) for exact measurements, and [`patches/q8-tiled-moe.patch`](patches/q8-tiled-moe.patch) for the apply-checked llama.cpp patch.
 
+A second architecture, `Tiny-Moe.Q8_0.gguf` with 12 layers and 2 experts, also passed: prompt processing increased from **676.04 to 1646.01 t/s**, and the perplexity pass dropped from **3.09s to 1.14s** with PPL within noise. Disabling tiling reproduced stock output and PPL exactly. This confirms generalization to eligible operators, not universal support for every Q8 MoE; see [`bench/q8_moe_compatibility.md`](bench/q8_moe_compatibility.md).
+
 ## Project Structure
 
 ```
