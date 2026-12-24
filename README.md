@@ -100,6 +100,10 @@ See [`bench/olmoe_custom_engine.md`](bench/olmoe_custom_engine.md) for implement
 
 A second architecture, `Tiny-Moe.Q8_0.gguf` with 12 layers and 2 experts, also passed: prompt processing increased from **676.04 to 1646.01 t/s**, and the perplexity pass dropped from **3.09s to 1.14s** with PPL within noise. Disabling tiling reproduced stock output and PPL exactly. This confirms generalization to eligible operators, not universal support for every Q8 MoE; see [`bench/q8_moe_compatibility.md`](bench/q8_moe_compatibility.md).
 
+### Deep memory and graph profile
+
+The follow-up decode profile measured **855.6 MB of active expert weights per token** and found that page faults/reclaim dominate real single-token inference. Best warm full-working-set rounds took **13.41 ms for cache-line reads** and **23.46–23.94 ms for stock dots**, already above the 10 ms/token budget before attention or serving work. Diverse-prompt router traces, prefetch A/B tests, residency bounds, and lossless weight-entropy checks did not reveal an intact-model path to 100 t/s. No rejected experimental patch is retained; see [`bench/olmoe_memory_graph.md`](bench/olmoe_memory_graph.md) and [`bench/olmoe_memory_graph_results.json`](bench/olmoe_memory_graph_results.json).
+
 ## Project Structure
 
 ```
