@@ -102,7 +102,7 @@ A second architecture, `Tiny-Moe.Q8_0.gguf` with 12 layers and 2 experts, also p
 
 ### Deep memory and graph profile
 
-The follow-up decode profile measured **855.6 MB of active expert weights per token** and found that page faults/reclaim dominate real single-token inference. Best warm full-working-set rounds took **13.41 ms for cache-line reads** and **23.46–23.94 ms for stock dots**, already above the 10 ms/token budget before attention or serving work. Diverse-prompt router traces, prefetch A/B tests, residency bounds, and lossless weight-entropy checks did not reveal an intact-model path to 100 t/s. No rejected experimental patch is retained; see [`bench/olmoe_memory_graph.md`](bench/olmoe_memory_graph.md) and [`bench/olmoe_memory_graph_results.json`](bench/olmoe_memory_graph_results.json).
+The follow-up decode profile measured **855.6 MB of active expert weights per token** and found that page faults/reclaim dominate real single-token inference. Best warm full-working-set rounds took **13.41 ms for cache-line reads** and **23.46–23.94 ms for stock dots**, already above the 10 ms/token budget before attention or serving work. Diverse-prompt router traces, prefetch A/B tests, residency bounds, and lossless weight-entropy checks did not reveal an intact-model path to 100 t/s. Follow-up offline-biased SoA VNNI and expert-major packing prototypes were also rejected as slower or tied. No rejected experimental patch is retained; see [`bench/olmoe_memory_graph.md`](bench/olmoe_memory_graph.md) and [`bench/olmoe_memory_graph_results.json`](bench/olmoe_memory_graph_results.json).
 
 ## Project Structure
 

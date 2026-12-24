@@ -1330,12 +1330,419 @@
     "random_fadvise_and_madvise": "Rejected decisively; disables useful readahead and causes massive major-fault amplification",
     "static_or_dynamic_expert_residency": "Not pursued as an 11x path; diverse held-out static hits are below LRU and the offline oracle gap is small",
     "activation_fusion": "Not pursued as the primary next step; SWIGLU and graph barriers are small relative to expert projection/fault time",
-    "lossless_compression": "Rejected as an order-of-magnitude path; sampled codes have about 7.68 bits entropy and less than 0.8% zeros"
+    "lossless_compression": "Rejected as an order-of-magnitude path; sampled codes have about 7.68 bits entropy and less than 0.8% zeros",
+    "biased_soa_decode_kernel": "Rejected; exact integer validation passed but all three scale-pipeline versions were slower on the real projection",
+    "expert_major_packing": "Rejected; bitwise-correct but cold and warm performance tied original layout"
   },
   "verification": {
     "layout": "tools/gguf_expert_layout.py output matched the tested 48-projection layout byte-for-byte",
     "benchmark_release_smoke": "passed",
     "benchmark_asan_ubsan_smoke": "passed with detect_leaks=0 and halt_on_error=1",
-    "python_compile": "passed for tools/gguf_expert_layout.py"
+    "python_compile": "passed for tools/gguf_expert_layout.py",
+    "biased_soa_prototype_asan_ubsan": "passed differential and real-projection runs with detect_leaks=0 and halt_on_error=1",
+    "expert_major_packing_asan_ubsan": "passed with bitwise-identical output"
+  },
+  "decode_layout_experiments": {
+    "biased_soa_q8_0": {
+      "status": "rejected_slower",
+      "layout": "Offline XOR-0x80 biased weight codes, separate code/scale arrays, int16 activation group sums, exact 128*sum4 correction",
+      "validation": {
+        "randomized_full_range_cases": 34000,
+        "integer_results_exact": true,
+        "normal_scale_float_worst_absolute_error": 0,
+        "stock_scalar_reference_mismatches": 13690,
+        "stock_edge_cause": "Stock signed-byte pair accumulation can overflow on deliberate -128 patterns; SoA matched the scalar integer reference",
+        "real_projection_v3": {
+          "max_stock_soa_absolute_error": 1.78813934e-07,
+          "stock_scalar_absolute_error": 1.85929821e-07,
+          "soa_scalar_absolute_error": 1.53668225e-07
+        },
+        "asan_ubsan": "passed differential and real-projection runs"
+      },
+      "versions": {
+        "v1": {
+          "measured_rounds": 10,
+          "stock_seconds_median": 0.000254,
+          "stock_seconds_best": 0.000235,
+          "soa_seconds_median": 0.0004095,
+          "soa_seconds_best": 0.000337,
+          "paired_soa_stock_ratio_median": 1.5994670351362021,
+          "paired_soa_stock_ratio_mean": 1.6506496327687847,
+          "best_soa_stock_ratio": 1.4340425531914893,
+          "paired_rounds": [
+            {
+              "round": 2,
+              "stock_seconds": 0.000253,
+              "soa_seconds": 0.000548
+            },
+            {
+              "round": 3,
+              "stock_seconds": 0.000255,
+              "soa_seconds": 0.000553
+            },
+            {
+              "round": 4,
+              "stock_seconds": 0.000298,
+              "soa_seconds": 0.000487
+            },
+            {
+              "round": 5,
+              "stock_seconds": 0.000273,
+              "soa_seconds": 0.000416
+            },
+            {
+              "round": 6,
+              "stock_seconds": 0.000255,
+              "soa_seconds": 0.000399
+            },
+            {
+              "round": 7,
+              "stock_seconds": 0.000245,
+              "soa_seconds": 0.000428
+            },
+            {
+              "round": 8,
+              "stock_seconds": 0.000242,
+              "soa_seconds": 0.000403
+            },
+            {
+              "round": 9,
+              "stock_seconds": 0.000236,
+              "soa_seconds": 0.000344
+            },
+            {
+              "round": 10,
+              "stock_seconds": 0.000308,
+              "soa_seconds": 0.000337
+            },
+            {
+              "round": 11,
+              "stock_seconds": 0.000235,
+              "soa_seconds": 0.000349
+            }
+          ]
+        },
+        "v2": {
+          "measured_rounds": 10,
+          "stock_seconds_median": 0.0001985,
+          "stock_seconds_best": 0.000192,
+          "soa_seconds_median": 0.0003365,
+          "soa_seconds_best": 0.000268,
+          "paired_soa_stock_ratio_median": 1.5702433739290944,
+          "paired_soa_stock_ratio_mean": 1.703200968543996,
+          "best_soa_stock_ratio": 1.3958333333333333,
+          "paired_rounds": [
+            {
+              "round": 2,
+              "stock_seconds": 0.000203,
+              "soa_seconds": 0.000448
+            },
+            {
+              "round": 3,
+              "stock_seconds": 0.000198,
+              "soa_seconds": 0.000465
+            },
+            {
+              "round": 4,
+              "stock_seconds": 0.000199,
+              "soa_seconds": 0.000437
+            },
+            {
+              "round": 5,
+              "stock_seconds": 0.000195,
+              "soa_seconds": 0.000358
+            },
+            {
+              "round": 6,
+              "stock_seconds": 0.000253,
+              "soa_seconds": 0.00039
+            },
+            {
+              "round": 7,
+              "stock_seconds": 0.000197,
+              "soa_seconds": 0.000315
+            },
+            {
+              "round": 8,
+              "stock_seconds": 0.000236,
+              "soa_seconds": 0.000307
+            },
+            {
+              "round": 9,
+              "stock_seconds": 0.000193,
+              "soa_seconds": 0.000282
+            },
+            {
+              "round": 10,
+              "stock_seconds": 0.000239,
+              "soa_seconds": 0.000274
+            },
+            {
+              "round": 11,
+              "stock_seconds": 0.000192,
+              "soa_seconds": 0.000268
+            }
+          ]
+        },
+        "v3": {
+          "measured_rounds": 10,
+          "stock_seconds_median": 0.0002525,
+          "stock_seconds_best": 0.00022,
+          "soa_seconds_median": 0.0003095,
+          "soa_seconds_best": 0.000251,
+          "paired_soa_stock_ratio_median": 1.0815383709981168,
+          "paired_soa_stock_ratio_mean": 1.1831640326340558,
+          "best_soa_stock_ratio": 1.1409090909090907,
+          "paired_rounds": [
+            {
+              "round": 2,
+              "stock_seconds": 0.000327,
+              "soa_seconds": 0.000343
+            },
+            {
+              "round": 3,
+              "stock_seconds": 0.000348,
+              "soa_seconds": 0.000318
+            },
+            {
+              "round": 4,
+              "stock_seconds": 0.000288,
+              "soa_seconds": 0.000313
+            },
+            {
+              "round": 5,
+              "stock_seconds": 0.000269,
+              "soa_seconds": 0.000287
+            },
+            {
+              "round": 6,
+              "stock_seconds": 0.00032,
+              "soa_seconds": 0.000305
+            },
+            {
+              "round": 7,
+              "stock_seconds": 0.000228,
+              "soa_seconds": 0.000306
+            },
+            {
+              "round": 8,
+              "stock_seconds": 0.000221,
+              "soa_seconds": 0.000251
+            },
+            {
+              "round": 9,
+              "stock_seconds": 0.000223,
+              "soa_seconds": 0.000316
+            },
+            {
+              "round": 10,
+              "stock_seconds": 0.000236,
+              "soa_seconds": 0.000254
+            },
+            {
+              "round": 11,
+              "stock_seconds": 0.00022,
+              "soa_seconds": 0.000394
+            }
+          ]
+        }
+      },
+      "decision": "Rejected before full-model integration; even v3 with eight-block VNNI and vector scale expansion was slower than stock in paired real-projection rounds"
+    },
+    "expert_major_packing": {
+      "status": "rejected_tie",
+      "active_bytes": 855638016,
+      "segments": 384,
+      "weights_modified_numerically": false,
+      "output_validation": "Bitwise identical original and packed outputs in both orders",
+      "cold_validation_mean_seconds": {
+        "original": 0.36710149999999997,
+        "packed": 0.3699095
+      },
+      "cold_validation_mean_major_faults": {
+        "original": 8050.5,
+        "packed": 8008
+      },
+      "runs": [
+        {
+          "order": "original-first",
+          "validation": {
+            "original": {
+              "phase": "validate",
+              "round": -1,
+              "mode": "original",
+              "seconds": 0.349786,
+              "GBps": 2.446177,
+              "minflt": 24271,
+              "majflt": 8057,
+              "user_s": 0.149046,
+              "sys_s": 0.305891,
+              "checksum": -7257509
+            },
+            "packed": {
+              "phase": "validate",
+              "round": -1,
+              "mode": "packed",
+              "seconds": 0.366993,
+              "GBps": 2.331481,
+              "minflt": 23163,
+              "majflt": 8005,
+              "user_s": 0.234878,
+              "sys_s": 0.204131,
+              "checksum": -7257509
+            }
+          },
+          "warm_paired_packed_original_ratio_median": 0.9768736087064062,
+          "warm_paired_packed_original_ratio_mean": 1.0587146771444824,
+          "warm_rounds": [
+            {
+              "round": 1,
+              "original_seconds": 0.024905,
+              "packed_seconds": 0.024406
+            },
+            {
+              "round": 2,
+              "original_seconds": 0.024301,
+              "packed_seconds": 0.02373
+            },
+            {
+              "round": 3,
+              "original_seconds": 0.024957,
+              "packed_seconds": 0.043202
+            },
+            {
+              "round": 4,
+              "original_seconds": 0.026049,
+              "packed_seconds": 0.044346
+            },
+            {
+              "round": 5,
+              "original_seconds": 0.026761,
+              "packed_seconds": 0.02351
+            },
+            {
+              "round": 6,
+              "original_seconds": 0.047028,
+              "packed_seconds": 0.023133
+            },
+            {
+              "round": 7,
+              "original_seconds": 0.047285,
+              "packed_seconds": 0.023091
+            },
+            {
+              "round": 8,
+              "original_seconds": 0.024258,
+              "packed_seconds": 0.023697
+            },
+            {
+              "round": 9,
+              "original_seconds": 0.045625,
+              "packed_seconds": 0.024111
+            },
+            {
+              "round": 10,
+              "original_seconds": 0.025134,
+              "packed_seconds": 0.025501
+            },
+            {
+              "round": 11,
+              "original_seconds": 0.024976,
+              "packed_seconds": 0.046886
+            }
+          ]
+        },
+        {
+          "order": "packed-first",
+          "validation": {
+            "packed": {
+              "phase": "validate",
+              "round": -1,
+              "mode": "packed",
+              "seconds": 0.372826,
+              "GBps": 2.295006,
+              "minflt": 22672,
+              "majflt": 8011,
+              "user_s": 0.171384,
+              "sys_s": 0.225319,
+              "checksum": -7257509
+            },
+            "original": {
+              "phase": "validate",
+              "round": -1,
+              "mode": "original",
+              "seconds": 0.384417,
+              "GBps": 2.225806,
+              "minflt": 24022,
+              "majflt": 8044,
+              "user_s": 0.266275,
+              "sys_s": 0.285286,
+              "checksum": -7257509
+            }
+          },
+          "warm_paired_packed_original_ratio_median": 1.0132287087629925,
+          "warm_paired_packed_original_ratio_mean": 1.0214938073199753,
+          "warm_rounds": [
+            {
+              "round": 1,
+              "original_seconds": 0.025376,
+              "packed_seconds": 0.025108
+            },
+            {
+              "round": 2,
+              "original_seconds": 0.037435,
+              "packed_seconds": 0.024624
+            },
+            {
+              "round": 3,
+              "original_seconds": 0.023373,
+              "packed_seconds": 0.024402
+            },
+            {
+              "round": 4,
+              "original_seconds": 0.044888,
+              "packed_seconds": 0.024154
+            },
+            {
+              "round": 5,
+              "original_seconds": 0.023515,
+              "packed_seconds": 0.024024
+            },
+            {
+              "round": 6,
+              "original_seconds": 0.02363,
+              "packed_seconds": 0.045565
+            },
+            {
+              "round": 7,
+              "original_seconds": 0.023829,
+              "packed_seconds": 0.046217
+            },
+            {
+              "round": 8,
+              "original_seconds": 0.02366,
+              "packed_seconds": 0.024492
+            },
+            {
+              "round": 9,
+              "original_seconds": 0.045934,
+              "packed_seconds": 0.024496
+            },
+            {
+              "round": 10,
+              "original_seconds": 0.045232,
+              "packed_seconds": 0.024243
+            },
+            {
+              "round": 11,
+              "original_seconds": 0.024341,
+              "packed_seconds": 0.024663
+            }
+          ]
+        }
+      ],
+      "decision": "Rejected; cold fault counts and warm paired timings were tied, so expert-pipelined integration is not justified",
+      "asan_ubsan": "passed with bitwise-identical output"
+    }
   }
 }

@@ -127,9 +127,35 @@ Samples of 1,048,576 codes from three real expert tensors found:
 
 There is no large lossless sparsity opportunity. Ideal code-only entropy coding saves only a few percent before scales and decompression cost.
 
+## Decode-specific layout prototypes
+
+### Offline-biased SoA Q8_0 kernel
+
+A follow-up prototype moved weight biasing out of the inner loop: weight codes were XOR-biased offline, codes and scales were separated, and activation group sums were precomputed. The exact correction is `raw - 128 * sum4(activation)`. Three versions culminated in eight-block AVX-512 VNNI with vector FP16 scale conversion and permutation-based scale expansion.
+
+Validation covered **34,000 randomized full-range cases** with exact integer results. On the real 17.8 MB projection, v3's maximum stock/SoA difference was **1.79e-7**. Deliberate `-128` tests also exposed overflow in stock's signed-byte pair accumulation; the SoA kernel matched the scalar integer reference rather than reproducing that overflow.
+
+| Version | Median paired SoA/stock time | Best-time SoA/stock ratio | Decision |
+|---|---:|---:|---|
+| Initial biased SoA | 1.599× | 1.434× | Rejected |
+| 16-bit sums + preconverted activation scales | 1.570× | 1.396× | Rejected |
+| Eight-block VNNI + vector scale pipeline | **1.082×** | **1.141×** | Rejected; still slower |
+
+The best version narrowed the gap but did not tie stock consistently, so it was not scaled up to a full-model integration. Release and ASan/UBSan differential and real-projection runs passed.
+
+### Expert-major packing and expert-pipelined evaluation
+
+The full active set was also packed into **384 contiguous expert/projection segments** totaling **855,638,016 bytes**. Gate/up/down for each selected expert were adjacent, allowing independent expert-pipelined evaluation with the same stock dot function. Original and packed outputs matched **bitwise** in both run orders.
+
+- Mean cold validation: **0.3671s original versus 0.3699s packed**.
+- Mean cold major faults: **8,050.5 original versus 8,008 packed**.
+- Warm median packed/original paired ratio: **0.9769** in one order and **1.0132** in the reverse order.
+
+Packing was therefore a performance tie, not a win, and expert-pipelined integration was rejected. The ASan/UBSan packing run also preserved bitwise-identical output.
+
 ## Decision
 
-The retained custom engine is a substantial **prompt/batch** improvement, but not a substantial single-token decode improvement. On this host, the measured read and dot floors, fault/reclaim counters, diverse-router bounds, and weight entropy all oppose the 100 t/s goal for the intact Q8_0 model.
+The retained custom engine is a substantial **prompt/batch** improvement, but not a substantial single-token decode improvement. The biased-SoA and expert-major layout prototypes also failed their performance acceptance criteria. On this host, the measured read and dot floors, fault/reclaim counters, diverse-router bounds, and weight entropy all oppose the 100 t/s goal for the intact Q8_0 model.
 
 Further progress toward that goal requires changing at least one constraint: fewer bytes moved through lower precision or structured compression with accepted quality loss, fewer active experts/layers, a different model, or hardware with more memory and bandwidth. Those are different tradeoffs and must not be presented as intact-Q8_0 optimizations.
 
