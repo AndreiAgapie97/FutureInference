@@ -44,6 +44,7 @@ def main():
         "rounds_requested": args.rounds,
         "warmup_rounds_requested": args.warmup_rounds,
         "max_tokens": args.max_tokens,
+        "prompt": args.prompt,
         "cache_prompt": False,
         "rounds": [],
         "requests": [],

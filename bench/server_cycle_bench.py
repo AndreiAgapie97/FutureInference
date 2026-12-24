@@ -61,6 +61,8 @@ def main():
         "cycles_requested": args.cycles,
         "warmup_requested": args.warmup,
         "max_tokens": args.max_tokens,
+        "prompt": args.prompt,
+        "system_prompt": args.system_prompt,
         "cache_prompt": False,
         "requests": [],
     }

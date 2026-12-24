@@ -1,0 +1,133 @@
+{
+  "status": "improved_target_not_met",
+  "target_completion_tps": 100,
+  "base_runtime_commit": "3eb48dc7ea7bfedc76724ce88c37ac02825f268d",
+  "patch": {
+    "file": "patches/q8-tiled-moe.patch",
+    "sha256": "412c4aa6a4e5005f122ca7bcad3e241b7bd0cbd837acc9330ae25367f91edc32",
+    "apply_check": "passed on a clean worktree and reproduced the tested diff byte-for-byte"
+  },
+  "model": {
+    "id": "bartowski/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "file": "OLMoE-1B-7B-0924-Instruct-Q8_0.gguf",
+    "file_bytes": 7359943488,
+    "layers": 16,
+    "expert_count": 64,
+    "expert_used_count": 8,
+    "weights_modified": false
+  },
+  "implementation": {
+    "path": "Dedicated Q8_0 tiled dense and MUL_MAT_ID kernels using the existing expert routing machinery",
+    "isa_requirement": "AVX512 VNNI, VL and DQ for the optimized path; unsupported configurations fall back to stock",
+    "scale_granularity": "Independent floating-point weight and activation scales every 32 values",
+    "integer_math": "Biased unsigned weights times signed activations with exact 128*sum(activation) correction",
+    "moe_min_routed_rows": 2,
+    "single_row_behavior": "Stock path unless GGML_CPU_TILED_MM_FORCE=1",
+    "repacked_weight_behavior": "Stock path when src0->extra is present"
+  },
+  "verification": {
+    "release_q8_only_fuzz": "passed",
+    "asan_ubsan_q8_only_fuzz": "passed with detect_leaks=0 and halt_on_error=1",
+    "direct_q8_0_activations": "passed",
+    "single_token_narrow_ragged_long_reduction_and_multiwindow_cases": "passed",
+    "maximum_observed_absolute_error_vs_stock": 0.000168,
+    "existing_tiled_suite": "passed",
+    "unrelated_full_sanitizer_blocker": "Pre-existing IQ3_XXS misaligned uint32 load at tiled.cpp:421; outside this patch",
+    "generated_text": "Coherent Rayleigh-scattering answers"
+  },
+  "microbenchmark": {
+    "command": "llama-bench -p 128 -n 64 -r 3 -t 5 -ngl 0 -lm mmap --no-host 1 --repack 0",
+    "stock": {
+      "prompt_tps": 33.494859,
+      "prompt_stddev_tps": 4.173561,
+      "generation_tps": 8.762684,
+      "generation_stddev_tps": 0.57205
+    },
+    "custom": {
+      "prompt_tps": 47.07418,
+      "prompt_stddev_tps": 1.304597,
+      "prompt_samples_tps": [45.6558, 47.3438, 48.2229],
+      "generation_tps": 9.240297,
+      "generation_stddev_tps": 0.250773,
+      "generation_samples_tps": [9.50414, 9.00504, 9.21171]
+    },
+    "prompt_speedup": 1.4054
+  },
+  "full_cycle": {
+    "method": "Authenticated loopback server, unique prompts, prompt cache disabled globally and per request, temperature 0, seed 42, wall time through complete non-streaming /v1/chat/completions response, one warmup and three measured cycles",
+    "server_args": ["-t", "5", "-ngl", "0", "-c", "512", "-b", "512", "-ub", "512", "-lm", "mmap", "--no-host", "--no-repack", "--poll", "50"],
+    "short_28_prompt_64_completion": {
+      "stock": {
+        "completion_tps": [5.192354871544543, 4.66091165513428, 4.296257589919143],
+        "total_tps": [7.46401012784528, 6.700060504255527, 6.1758702855087675],
+        "mean_completion_tps": 4.716508038865989,
+        "peak_rss_kib": 4063680
+      },
+      "custom": {
+        "completion_tps": [5.43727020968287, 5.01740957354795, 5.048175062356755],
+        "total_tps": [7.816075926419125, 7.212526261975178, 7.256751652137836],
+        "mean_completion_tps": 5.167618281862525,
+        "peak_rss_kib": 4067976
+      }
+    },
+    "controlled_long_127_prompt_64_completion": {
+      "prompt_file": "bench/olmoe_long_prompt.txt",
+      "prompt_sha256": "fbe8547e24dd4ff599cbabe6651992fb560c4ec480fea726674dd62835a918f5",
+      "stock": {
+        "prompt_tps": [27.957514264386067, 28.54746668207181, 28.786416800568837],
+        "prompt_ms": [4542.607, 4448.731, 4411.803],
+        "completion_tps": [4.2350465420579475, 4.057535525599873, 4.086245216825453],
+        "total_tps": [12.638967023954185, 12.109207584212122, 12.19488806896346],
+        "peak_rss_kib": 4070092
+      },
+      "custom": {
+        "prompt_tps": [52.85715831592931, 43.05560546690922, 48.08700795063775],
+        "prompt_ms": [2402.702, 2949.674, 2641.046],
+        "completion_tps": [4.726997127897136, 4.424784346495272, 4.465571189818419],
+        "total_tps": [14.107132053568018, 13.205215784071829, 13.326939019614345],
+        "peak_rss_kib": 4053248
+      }
+    },
+    "forced_single_row_tiling": {
+      "completion_tps": [3.95, 3.92],
+      "decision": "Rejected; one-row decode remains on the stock path by default"
+    }
+  },
+  "continuous_batching": {
+    "parallel": 16,
+    "completion_tokens_per_request": 64,
+    "rounds": 3,
+    "stock": {
+      "aggregate_completion_tps": [20.03954291337413, 16.978719952351483, 14.016279362775785],
+      "mean_aggregate_completion_tps": 17.01151407616713,
+      "aggregate_total_tps": [28.806842937975315, 24.406909931505258, 20.148401583990193],
+      "peak_rss_kib": 4069588
+    },
+    "custom": {
+      "aggregate_completion_tps": [19.80744643999972, 20.35986072440557, 16.614589100851006],
+      "mean_aggregate_completion_tps": 18.92729875508543,
+      "aggregate_total_tps": [28.473204257499596, 29.26729979133301, 23.883471832473322],
+      "peak_rss_kib": 4067012
+    },
+    "mean_speedup": 1.1126,
+    "variance_note": "Individual rounds vary substantially on the shared cgroup-quota host"
+  },
+  "quality": {
+    "command": "llama-perplexity -f bench/agent.py --chunks 4 -c 512 -b 2048 -ub 512 -t 5 -ngl 0 -lm mmap --no-host --no-repack",
+    "stock": {
+      "ppl": 2.45,
+      "stddev": 0.16309,
+      "elapsed_seconds": 27.57,
+      "chunk_values": [2.6469, 2.5731, 2.45]
+    },
+    "custom": {
+      "ppl": 2.4445,
+      "stddev": 0.16212,
+      "elapsed_seconds": 14.85,
+      "chunk_values": [2.6444, 2.5672, 2.4445]
+    },
+    "elapsed_speedup": 1.8566,
+    "note": "Accumulation order differs, so outputs are not claimed to be bit-identical; quality is preserved within measured noise"
+  },
+  "conclusion": "The custom engine materially improves large-batch Q8_0 MoE computation while preserving the exact weights and measured quality, but single-sequence and full-cycle throughput remain far below 100 t/s on this host"
+}

@@ -85,6 +85,19 @@ Runtime flags, Direct I/O, alternative builds, speculative decoding, continuous 
 
 See [`bench/olmoe_optimization.md`](bench/olmoe_optimization.md) for the complete results and reproduction commands, and [`bench/olmoe_optimization_results.json`](bench/olmoe_optimization_results.json) for machine-readable measurements.
 
+### Custom Q8_0 MoE engine
+
+A dedicated tiled Q8_0 expert kernel now provides a measured large-batch improvement without changing the model weights or top-8 routing:
+
+- Prompt processing increased from **33.49 to 47.07 t/s** in `llama-bench`.
+- Controlled 127-token refill increased from **27.96–28.79 to 43.06–52.86 prompt t/s**.
+- The perplexity pass dropped from **27.57s to 14.85s**, with PPL **2.4500 → 2.4445** (within noise).
+- Sixteen-sequence aggregate completion throughput increased from **17.01 to 18.93 t/s mean**.
+
+Single-sequence generation remains far below 100 t/s; short full cycles measured **5.02–5.44 completion t/s**. Forced one-row tiling was slower and remains disabled by default. The kernel uses AVX-512 VNNI and falls back to stock on unsupported configurations.
+
+See [`bench/olmoe_custom_engine.md`](bench/olmoe_custom_engine.md) for implementation details and reproduction steps, [`bench/olmoe_custom_engine_results.json`](bench/olmoe_custom_engine_results.json) for exact measurements, and [`patches/q8-tiled-moe.patch`](patches/q8-tiled-moe.patch) for the apply-checked llama.cpp patch.
+
 ## Project Structure
 
 ```
