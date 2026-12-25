@@ -133,6 +133,10 @@ Another exact route tested `W = A ⊗ B` and sums of Kronecker products across e
 
 A combined `W = K + S` experiment tested Kronecker compression plus sparse residuals rather than rejecting each route independently. All **19,200 eligible groups** retained the same rank bound as pure Kronecker, so the best bound **fell to 17.1409×** after residual storage was included. Even pure Kronecker times the strongest measured paging factor is only **23.5977×**, an arithmetic illustration rather than an end-to-end result. See [`bench/olmoe_hybrid_rank.md`](bench/olmoe_hybrid_rank.md) and [`bench/olmoe_hybrid_rank_results.json`](bench/olmoe_hybrid_rank_results.json).
 
+### Machine-interface-driven adaptive reclaim
+
+Direct syscalls showed that hardware PMU events and physical PFNs are unavailable, but software fault counters and worker-inclusive cgroup refault telemetry work. Two opt-in controllers used `memory.current`, `memory.max`, `pgmajfault`, and `workingset_refault_file` to drive reclaim. Mode 8 had mixed ordered pairs (**+10.61% / −1.29%**). Mode 9's four normalized pairs were **+3.36%, +1.97%, +0.78%, and −0.87%**, with only **+1.30% pooled** across complete prompt+completion HTTP cycles. Both were rejected as replacements for the validated mode-2 default; the experimental patch and all per-request data are retained for reproducibility. See [`bench/olmoe_adaptive_reclaim.md`](bench/olmoe_adaptive_reclaim.md), [`bench/olmoe_adaptive_reclaim_results.json`](bench/olmoe_adaptive_reclaim_results.json), and [`tools/machine_interface_probe.cpp`](tools/machine_interface_probe.cpp).
+
 ## Project Structure
 
 ```
