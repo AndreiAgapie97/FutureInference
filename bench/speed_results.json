@@ -1,0 +1,82 @@
+[
+  {
+    "model": "qwen2.5-0.5b",
+    "quant": "Q8_0",
+    "params_b": 0.5,
+    "size_mb": 644.0,
+    "pp_tps": 377.6,
+    "tg_tps": 43.2
+  },
+  {
+    "model": "qwen2.5-0.5b",
+    "quant": "Q4_K_M",
+    "params_b": 0.5,
+    "size_mb": 469.0,
+    "pp_tps": 365.3,
+    "tg_tps": 54.8
+  },
+  {
+    "model": "qwen2.5-1.5b",
+    "quant": "Q8_0",
+    "params_b": 1.5,
+    "size_mb": 1807.0,
+    "pp_tps": 128.7,
+    "tg_tps": 14.9
+  },
+  {
+    "model": "qwen2.5-1.5b",
+    "quant": "Q4_K_M",
+    "params_b": 1.5,
+    "size_mb": 1066.0,
+    "pp_tps": 168.7,
+    "tg_tps": 26.0
+  },
+  {
+    "model": "qwen2.5-3b",
+    "quant": "Q8_0",
+    "params_b": 3.0,
+    "size_mb": 3449.0,
+    "pp_tps": 60.8,
+    "tg_tps": 7.9
+  },
+  {
+    "model": "qwen2.5-3b",
+    "quant": "Q4_K_M",
+    "params_b": 3.0,
+    "size_mb": 2007.0,
+    "pp_tps": 90.4,
+    "tg_tps": 13.4
+  },
+  {
+    "model": "llama-3.2-1b",
+    "quant": "Q8_0",
+    "params_b": 1.0,
+    "size_mb": 1260.0,
+    "pp_tps": 156.1,
+    "tg_tps": 20.4
+  },
+  {
+    "model": "llama-3.2-1b",
+    "quant": "Q4_K_M",
+    "params_b": 1.0,
+    "size_mb": 770.0,
+    "pp_tps": 265.6,
+    "tg_tps": 33.0
+  },
+  {
+    "model": "llama-3.2-3b",
+    "quant": "Q8_0",
+    "params_b": 3.0,
+    "size_mb": 3263.0,
+    "pp_tps": 58.3,
+    "tg_tps": 7.8
+  },
+  {
+    "model": "llama-3.2-3b",
+    "quant": "Q4_K_M",
+    "params_b": 3.0,
+    "size_mb": 1926.0,
+    "pp_tps": 94.1,
+    "tg_tps": 12.2
+  }
+]

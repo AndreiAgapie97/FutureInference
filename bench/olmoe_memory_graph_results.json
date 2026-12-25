@@ -1,0 +1,1757 @@
+{
+  "status": "target_not_met_deep_memory_and_graph_profile",
+  "target_completion_tps": 100,
+  "base_runtime_commit": "3eb48dc7ea7bfedc76724ce88c37ac02825f268d",
+  "host": {
+    "cpu": "Intel Xeon Platinum 8581C @ 2.30GHz",
+    "visible_cpus": 5,
+    "cgroup_cpu_max": "400000 100000",
+    "cgroup_memory_max_bytes": 4236247040,
+    "swap": false
+  },
+  "model": {
+    "file": "OLMoE-1B-7B-0924-Instruct-Q8_0.gguf",
+    "file_bytes": 7359943488,
+    "layers": 16,
+    "experts": 64,
+    "experts_used": 8,
+    "active_expert_bytes_per_token": 855638016,
+    "active_macs_per_token": 805306368,
+    "required_GBps_at_100_tps": 85.5638016,
+    "weights_modified": false
+  },
+  "real_decode_final16": {
+    "method": "Stock GGML scheduler without evaluation callbacks; per-phase /proc/self/io, getrusage, RSS and resolved GGUF-mapping smaps counters",
+    "prompt": {
+      "wall_ms": 3737.291,
+      "user_s": 3.020128,
+      "sys_s": 6.584818,
+      "minor_faults": 157144,
+      "major_faults": 9716,
+      "model_rss_bytes_after": 3884462080,
+      "model_rss_bytes_delta": -184762368
+    },
+    "groups": [
+      {
+        "start_token": 0,
+        "wall_ms_samples": [
+          323.094,
+          274.143,
+          202.545,
+          238.019
+        ],
+        "wall_ms_mean": 259.45025,
+        "user_s_total": 1.551004,
+        "sys_s_total": 2.063115,
+        "minor_faults_total": 29753,
+        "major_faults_total": 4160
+      },
+      {
+        "start_token": 4,
+        "wall_ms_samples": [
+          266.276,
+          316.183,
+          257.706,
+          275.397
+        ],
+        "wall_ms_mean": 278.8905,
+        "user_s_total": 1.460581,
+        "sys_s_total": 2.286967,
+        "minor_faults_total": 32390,
+        "major_faults_total": 4417
+      },
+      {
+        "start_token": 8,
+        "wall_ms_samples": [
+          156.181,
+          139.847,
+          236.412,
+          194.929
+        ],
+        "wall_ms_mean": 181.84225,
+        "user_s_total": 1.35488,
+        "sys_s_total": 1.380784,
+        "minor_faults_total": 16777,
+        "major_faults_total": 2254
+      },
+      {
+        "start_token": 12,
+        "wall_ms_samples": [
+          186.725,
+          150.602,
+          125.011,
+          116.479
+        ],
+        "wall_ms_mean": 144.70425,
+        "user_s_total": 1.420773,
+        "sys_s_total": 0.916472,
+        "minor_faults_total": 11628,
+        "major_faults_total": 1603
+      }
+    ],
+    "last_token": {
+      "wall_ms": 116.479,
+      "user_s": 0.34194,
+      "sys_s": 0.145919,
+      "minor_faults": 2124,
+      "major_faults": 281
+    },
+    "output": "\nRayleigh scattering is a type of elastic scattering of light caused by small particles"
+  },
+  "full_working_set_benchmark": {
+    "read_projection": {
+      "raw": {
+        "threads": 5,
+        "schedule": "projection",
+        "mode": "read",
+        "active_bytes": 855638016,
+        "total_macs": 805306368,
+        "rounds": [
+          {
+            "seconds": 0.368607,
+            "GBps": 2.321276,
+            "GMACs": 2.18473,
+            "minflt": 24202,
+            "majflt": 8023,
+            "user_s": 0.268263,
+            "sys_s": 0.267291,
+            "checksum": 1694535163
+          },
+          {
+            "seconds": 0.014249,
+            "GBps": 60.050247,
+            "GMACs": 56.51788,
+            "minflt": 0,
+            "majflt": 0,
+            "user_s": 0.067972,
+            "sys_s": 0.0,
+            "checksum": 1694535163
+          },
+          {
+            "seconds": 0.013407,
+            "GBps": 63.821763,
+            "GMACs": 60.067542,
+            "minflt": 0,
+            "majflt": 0,
+            "user_s": 0.061351,
+            "sys_s": 0.0,
+            "checksum": 1694535163
+          },
+          {
+            "seconds": 0.01359,
+            "GBps": 62.960503,
+            "GMACs": 59.256944,
+            "minflt": 0,
+            "majflt": 0,
+            "user_s": 0.061371,
+            "sys_s": 0.000152,
+            "checksum": 1694535163
+          }
+        ]
+      },
+      "warm_rounds_excluded_cold_first": 3,
+      "warm_seconds_mean": 0.013748666666666666,
+      "warm_seconds_best": 0.013407,
+      "warm_GBps_best": 63.821763,
+      "warm_implied_token_per_second_best": 74.5896767167484,
+      "warm_major_faults_total": 0,
+      "warm_sys_s_total": 0.000152
+    },
+    "dot_projection": {
+      "raw": {
+        "threads": 5,
+        "schedule": "projection",
+        "mode": "dot",
+        "active_bytes": 855638016,
+        "total_macs": 805306368,
+        "rounds": [
+          {
+            "seconds": 0.3956,
+            "GBps": 2.162888,
+            "GMACs": 2.035659,
+            "minflt": 23407,
+            "majflt": 7985,
+            "user_s": 0.371576,
+            "sys_s": 0.236818,
+            "checksum": -7151062
+          },
+          {
+            "seconds": 0.02593,
+            "GBps": 32.998414,
+            "GMACs": 31.057331,
+            "minflt": 0,
+            "majflt": 0,
+            "user_s": 0.123674,
+            "sys_s": 0.0,
+            "checksum": -7151062
+          },
+          {
+            "seconds": 0.024838,
+            "GBps": 34.44933,
+            "GMACs": 32.422899,
+            "minflt": 0,
+            "majflt": 0,
+            "user_s": 0.120624,
+            "sys_s": 0.0,
+            "checksum": -7151062
+          },
+          {
+            "seconds": 0.023939,
+            "GBps": 35.742628,
+            "GMACs": 33.64012,
+            "minflt": 0,
+            "majflt": 0,
+            "user_s": 0.119811,
+            "sys_s": 0.0,
+            "checksum": -7151062
+          }
+        ]
+      },
+      "warm_rounds_excluded_cold_first": 3,
+      "warm_seconds_mean": 0.024902333333333332,
+      "warm_seconds_best": 0.023939,
+      "warm_GBps_best": 35.742628,
+      "warm_implied_token_per_second_best": 41.77307147605747,
+      "warm_major_faults_total": 0,
+      "warm_sys_s_total": 0.0
+    },
+    "dot_stock_schedule": {
+      "raw": {
+        "threads": 5,
+        "schedule": "stock",
+        "mode": "dot",
+        "active_bytes": 855638016,
+        "total_macs": 805306368,
+        "rounds": [
+          {
+            "seconds": 0.271493,
+            "GBps": 3.151607,
+            "GMACs": 2.966219,
+            "minflt": 19866,
+            "majflt": 1919,
+            "user_s": 0.220601,
+            "sys_s": 0.126596,
+            "checksum": -7151062
+          },
+          {
+            "seconds": 0.024304,
+            "GBps": 35.206146,
+            "GMACs": 33.135196,
+            "minflt": 0,
+            "majflt": 0,
+            "user_s": 0.116022,
+            "sys_s": 0.004184,
+            "checksum": -7151062
+          },
+          {
+            "seconds": 0.023467,
+            "GBps": 36.461,
+            "GMACs": 34.316235,
+            "minflt": 0,
+            "majflt": 0,
+            "user_s": 0.100217,
+            "sys_s": 0.003132,
+            "checksum": -7151062
+          },
+          {
+            "seconds": 0.023455,
+            "GBps": 36.479248,
+            "GMACs": 34.33341,
+            "minflt": 0,
+            "majflt": 0,
+            "user_s": 0.117829,
+            "sys_s": 0.001475,
+            "checksum": -7151062
+          }
+        ]
+      },
+      "warm_rounds_excluded_cold_first": 3,
+      "warm_seconds_mean": 0.023742,
+      "warm_seconds_best": 0.023455,
+      "warm_GBps_best": 36.479248,
+      "warm_implied_token_per_second_best": 42.633972915948604,
+      "warm_major_faults_total": 0,
+      "warm_sys_s_total": 0.008791
+    }
+  },
+  "in_graph_profile": {
+    "method": "Thread-0 timestamps inside the unchanged GGML graph loop; compute and following barrier recorded separately",
+    "decode_1": {
+      "wall_ms": 312.306,
+      "node_count": 501,
+      "compute_ms": 253.819,
+      "barrier_ms": 32.752,
+      "gate_up_down_compute_ms": 234.75,
+      "gate_up_down_total_including_barriers_ms": 257.769,
+      "swiglu_total_including_barriers_ms": 0.269
+    },
+    "interpretation": "Expert projections dominate; graph barriers and SWIGLU are secondary. Callback timelines are diagnostic and not authoritative performance numbers."
+  },
+  "diverse_router_trace": {
+    "prompts": 8,
+    "generation_token_layer_rows": 3824,
+    "adjacent_rows": 3696,
+    "static_hot_expert": {
+      "4": {
+        "leave_one_prompt_out_hit_rate": 0.12730394290689148,
+        "optimistic_all_trace_hit_rate": 0.17135664864369501
+      },
+      "8": {
+        "leave_one_prompt_out_hit_rate": 0.2467166307734604,
+        "optimistic_all_trace_hit_rate": 0.29277114644428154
+      },
+      "12": {
+        "leave_one_prompt_out_hit_rate": 0.34869868035190615,
+        "optimistic_all_trace_hit_rate": 0.39370074230205276
+      },
+      "16": {
+        "leave_one_prompt_out_hit_rate": 0.430754272818915,
+        "optimistic_all_trace_hit_rate": 0.4807250618585044
+      },
+      "24": {
+        "leave_one_prompt_out_hit_rate": 0.5775293255131965,
+        "optimistic_all_trace_hit_rate": 0.6296737536656891
+      },
+      "32": {
+        "leave_one_prompt_out_hit_rate": 0.6972455782624634,
+        "optimistic_all_trace_hit_rate": 0.7535998212976539
+      }
+    },
+    "previous_router_coverage": {
+      "4": {
+        "next_active_set_overlap": 0.22010281385281386,
+        "adjacent_rows": 3696
+      },
+      "8": {
+        "next_active_set_overlap": 0.3742897727272727,
+        "adjacent_rows": 3696
+      },
+      "12": {
+        "next_active_set_overlap": 0.46702516233766234,
+        "adjacent_rows": 3696
+      },
+      "16": {
+        "next_active_set_overlap": 0.5265151515151515,
+        "adjacent_rows": 3696
+      },
+      "24": {
+        "next_active_set_overlap": 0.614549512987013,
+        "adjacent_rows": 3696
+      },
+      "32": {
+        "next_active_set_overlap": 0.6901718073593074,
+        "adjacent_rows": 3696
+      }
+    },
+    "cache": {
+      "8": {
+        "lru_hit_rate": 0.25084989539748953,
+        "offline_oracle_hit_rate": 0.4372384937238494,
+        "oracle_minus_lru": 0.18638859832635984
+      },
+      "16": {
+        "lru_hit_rate": 0.4877418933054393,
+        "offline_oracle_hit_rate": 0.6359505753138075,
+        "oracle_minus_lru": 0.1482086820083682
+      },
+      "24": {
+        "lru_hit_rate": 0.6160107217573222,
+        "offline_oracle_hit_rate": 0.7281642259414226,
+        "oracle_minus_lru": 0.11215350418410042
+      },
+      "32": {
+        "lru_hit_rate": 0.7093030857740585,
+        "offline_oracle_hit_rate": 0.7737316945606695,
+        "oracle_minus_lru": 0.06442860878661087
+      }
+    },
+    "repeated_trace_warning": "The older three-cycle Rayleigh trace is token-for-token identical across cycles; its static hot-set hit rates are memorization and are not used as generalization evidence."
+  },
+  "prefetch_experiments": {
+    "previous_top8": {
+      "control_late_tokens_8_11": {
+        "runs": 3,
+        "wall_ms_mean_of_run_means": 188.97508333333334,
+        "user_s_mean_of_run_totals": 1.3566326666666666,
+        "sys_s_mean_of_run_totals": 1.433721,
+        "minor_faults_mean_of_run_totals": 17828.666666666668,
+        "major_faults_mean_of_run_totals": 2415,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              203.38,
+              196.25,
+              270.555,
+              184.036
+            ],
+            "wall_ms_mean": 213.55525,
+            "user_s_total": 1.420875,
+            "sys_s_total": 1.734195,
+            "minor_faults_total": 20579,
+            "major_faults_total": 2808
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              181.708,
+              164.508,
+              173.35,
+              115.425
+            ],
+            "wall_ms_mean": 158.74775,
+            "user_s_total": 1.122444,
+            "sys_s_total": 1.258522,
+            "minor_faults_total": 13963,
+            "major_faults_total": 1912
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              187.623,
+              178.558,
+              263.19,
+              149.118
+            ],
+            "wall_ms_mean": 194.62225,
+            "user_s_total": 1.526579,
+            "sys_s_total": 1.308446,
+            "minor_faults_total": 18944,
+            "major_faults_total": 2525
+          }
+        ]
+      },
+      "experimental_late_tokens_8_11": {
+        "runs": 3,
+        "wall_ms_mean_of_run_means": 171.78833333333333,
+        "user_s_mean_of_run_totals": 1.23449,
+        "sys_s_mean_of_run_totals": 1.2754026666666667,
+        "minor_faults_mean_of_run_totals": 16280.333333333334,
+        "major_faults_mean_of_run_totals": 2147.6666666666665,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              204.032,
+              120.395,
+              206.901,
+              160.785
+            ],
+            "wall_ms_mean": 173.02825,
+            "user_s_total": 1.188443,
+            "sys_s_total": 1.326078,
+            "minor_faults_total": 16048,
+            "major_faults_total": 2149
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              168.74,
+              151.345,
+              219.05,
+              141.561
+            ],
+            "wall_ms_mean": 170.174,
+            "user_s_total": 1.209095,
+            "sys_s_total": 1.191882,
+            "minor_faults_total": 16767,
+            "major_faults_total": 2185
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              166.231,
+              171.821,
+              225.354,
+              125.245
+            ],
+            "wall_ms_mean": 172.16275,
+            "user_s_total": 1.305932,
+            "sys_s_total": 1.308248,
+            "minor_faults_total": 16026,
+            "major_faults_total": 2109
+          }
+        ]
+      },
+      "control_early_tokens_0_3": {
+        "runs": 3,
+        "wall_ms_mean_of_run_means": 287.5826666666667,
+        "user_s_mean_of_run_totals": 1.6185626666666668,
+        "sys_s_mean_of_run_totals": 2.359574333333333,
+        "minor_faults_mean_of_run_totals": 32358.666666666668,
+        "major_faults_mean_of_run_totals": 4514.666666666667,
+        "per_run": [
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              359.187,
+              288.403,
+              213.952,
+              230.504
+            ],
+            "wall_ms_mean": 273.0115,
+            "user_s_total": 1.666301,
+            "sys_s_total": 2.078081,
+            "minor_faults_total": 32301,
+            "major_faults_total": 4580
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              424.419,
+              317.108,
+              293.112,
+              235.038
+            ],
+            "wall_ms_mean": 317.41925,
+            "user_s_total": 1.576256,
+            "sys_s_total": 2.826128,
+            "minor_faults_total": 33984,
+            "major_faults_total": 4885
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              281.892,
+              289.331,
+              218.041,
+              300.005
+            ],
+            "wall_ms_mean": 272.31725,
+            "user_s_total": 1.613131,
+            "sys_s_total": 2.174514,
+            "minor_faults_total": 30791,
+            "major_faults_total": 4079
+          }
+        ]
+      },
+      "experimental_early_tokens_0_3": {
+        "runs": 3,
+        "wall_ms_mean_of_run_means": 280.4315833333333,
+        "user_s_mean_of_run_totals": 1.6320406666666667,
+        "sys_s_mean_of_run_totals": 2.279608666666667,
+        "minor_faults_mean_of_run_totals": 30795.666666666668,
+        "major_faults_mean_of_run_totals": 4337,
+        "per_run": [
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              314.14,
+              294.868,
+              186.192,
+              304.269
+            ],
+            "wall_ms_mean": 274.86725,
+            "user_s_total": 1.535871,
+            "sys_s_total": 2.39559,
+            "minor_faults_total": 27592,
+            "major_faults_total": 3980
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              306.881,
+              329.211,
+              212.534,
+              266.44
+            ],
+            "wall_ms_mean": 278.7665,
+            "user_s_total": 1.77232,
+            "sys_s_total": 1.989633,
+            "minor_faults_total": 31345,
+            "major_faults_total": 4278
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              389.966,
+              299.1,
+              204.397,
+              257.181
+            ],
+            "wall_ms_mean": 287.661,
+            "user_s_total": 1.587931,
+            "sys_s_total": 2.453603,
+            "minor_faults_total": 33450,
+            "major_faults_total": 4753
+          }
+        ]
+      }
+    },
+    "previous_top16": {
+      "control_late_tokens_8_11": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 169.81825,
+        "user_s_mean_of_run_totals": 1.4176609999999998,
+        "sys_s_mean_of_run_totals": 1.118788,
+        "minor_faults_mean_of_run_totals": 14986.5,
+        "major_faults_mean_of_run_totals": 2093,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              161.242,
+              121.0,
+              205.197,
+              111.301
+            ],
+            "wall_ms_mean": 149.685,
+            "user_s_total": 1.418159,
+            "sys_s_total": 0.871072,
+            "minor_faults_total": 12828,
+            "major_faults_total": 1795
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              135.523,
+              233.496,
+              227.883,
+              162.904
+            ],
+            "wall_ms_mean": 189.9515,
+            "user_s_total": 1.417163,
+            "sys_s_total": 1.366504,
+            "minor_faults_total": 17145,
+            "major_faults_total": 2391
+          }
+        ]
+      },
+      "experimental_late_tokens_8_11": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 167.532625,
+        "user_s_mean_of_run_totals": 1.2471044999999998,
+        "sys_s_mean_of_run_totals": 1.2057989999999998,
+        "minor_faults_mean_of_run_totals": 16914,
+        "major_faults_mean_of_run_totals": 2254,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              166.891,
+              150.922,
+              224.673,
+              174.424
+            ],
+            "wall_ms_mean": 179.2275,
+            "user_s_total": 1.165609,
+            "sys_s_total": 1.444354,
+            "minor_faults_total": 18602,
+            "major_faults_total": 2637
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              166.784,
+              158.384,
+              179.647,
+              118.536
+            ],
+            "wall_ms_mean": 155.83775,
+            "user_s_total": 1.3286,
+            "sys_s_total": 0.967244,
+            "minor_faults_total": 15226,
+            "major_faults_total": 1871
+          }
+        ]
+      },
+      "control_early_tokens_0_3": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 264.94075,
+        "user_s_mean_of_run_totals": 1.5472920000000001,
+        "sys_s_mean_of_run_totals": 2.1748165,
+        "minor_faults_mean_of_run_totals": 28183.5,
+        "major_faults_mean_of_run_totals": 4003,
+        "per_run": [
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              322.216,
+              265.636,
+              210.47,
+              257.484
+            ],
+            "wall_ms_mean": 263.9515,
+            "user_s_total": 1.569513,
+            "sys_s_total": 2.136192,
+            "minor_faults_total": 27948,
+            "major_faults_total": 4032
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              321.679,
+              247.102,
+              193.334,
+              301.605
+            ],
+            "wall_ms_mean": 265.93,
+            "user_s_total": 1.525071,
+            "sys_s_total": 2.213441,
+            "minor_faults_total": 28419,
+            "major_faults_total": 3974
+          }
+        ]
+      },
+      "experimental_early_tokens_0_3": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 341.026875,
+        "user_s_mean_of_run_totals": 1.636844,
+        "sys_s_mean_of_run_totals": 2.5228824999999997,
+        "minor_faults_mean_of_run_totals": 31717.5,
+        "major_faults_mean_of_run_totals": 16705.5,
+        "per_run": [
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              827.221,
+              338.665,
+              243.955,
+              252.824
+            ],
+            "wall_ms_mean": 415.66625,
+            "user_s_total": 1.88902,
+            "sys_s_total": 2.847699,
+            "minor_faults_total": 34514,
+            "major_faults_total": 29623
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              321.285,
+              286.378,
+              200.034,
+              257.853
+            ],
+            "wall_ms_mean": 266.3875,
+            "user_s_total": 1.384668,
+            "sys_s_total": 2.198066,
+            "minor_faults_total": 28921,
+            "major_faults_total": 3788
+          }
+        ]
+      }
+    },
+    "previous_top4": {
+      "control_late_tokens_8_11": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 162.118,
+        "user_s_mean_of_run_totals": 1.2710795,
+        "sys_s_mean_of_run_totals": 1.149359,
+        "minor_faults_mean_of_run_totals": 15482.5,
+        "major_faults_mean_of_run_totals": 2092,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              201.855,
+              157.542,
+              199.48,
+              142.603
+            ],
+            "wall_ms_mean": 175.37,
+            "user_s_total": 1.308848,
+            "sys_s_total": 1.320056,
+            "minor_faults_total": 15922,
+            "major_faults_total": 2148
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              133.839,
+              151.273,
+              190.544,
+              119.808
+            ],
+            "wall_ms_mean": 148.866,
+            "user_s_total": 1.233311,
+            "sys_s_total": 0.978662,
+            "minor_faults_total": 15043,
+            "major_faults_total": 2036
+          }
+        ]
+      },
+      "experimental_late_tokens_8_11": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 169.94625,
+        "user_s_mean_of_run_totals": 1.4800195,
+        "sys_s_mean_of_run_totals": 1.097548,
+        "minor_faults_mean_of_run_totals": 15200.5,
+        "major_faults_mean_of_run_totals": 2025.5,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              171.138,
+              152.296,
+              241.096,
+              113.967
+            ],
+            "wall_ms_mean": 169.62425,
+            "user_s_total": 1.391152,
+            "sys_s_total": 1.164999,
+            "minor_faults_total": 16228,
+            "major_faults_total": 2201
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              230.358,
+              133.438,
+              181.372,
+              135.905
+            ],
+            "wall_ms_mean": 170.26825,
+            "user_s_total": 1.568887,
+            "sys_s_total": 1.030097,
+            "minor_faults_total": 14173,
+            "major_faults_total": 1850
+          }
+        ]
+      },
+      "control_early_tokens_0_3": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 282.298875,
+        "user_s_mean_of_run_totals": 1.664222,
+        "sys_s_mean_of_run_totals": 2.3414875000000004,
+        "minor_faults_mean_of_run_totals": 31121,
+        "major_faults_mean_of_run_totals": 4489.5,
+        "per_run": [
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              427.043,
+              316.023,
+              209.865,
+              254.334
+            ],
+            "wall_ms_mean": 301.81625,
+            "user_s_total": 1.668509,
+            "sys_s_total": 2.609046,
+            "minor_faults_total": 34324,
+            "major_faults_total": 5007
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              347.622,
+              249.673,
+              198.265,
+              255.566
+            ],
+            "wall_ms_mean": 262.7815,
+            "user_s_total": 1.659935,
+            "sys_s_total": 2.073929,
+            "minor_faults_total": 27918,
+            "major_faults_total": 3972
+          }
+        ]
+      },
+      "experimental_early_tokens_0_3": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 277.4085,
+        "user_s_mean_of_run_totals": 1.3544125,
+        "sys_s_mean_of_run_totals": 2.3506419999999997,
+        "minor_faults_mean_of_run_totals": 34357,
+        "major_faults_mean_of_run_totals": 5049.5,
+        "per_run": [
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              430.449,
+              307.261,
+              208.407,
+              214.823
+            ],
+            "wall_ms_mean": 290.235,
+            "user_s_total": 1.427414,
+            "sys_s_total": 2.499325,
+            "minor_faults_total": 34296,
+            "major_faults_total": 4850
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              269.549,
+              260.659,
+              260.224,
+              267.896
+            ],
+            "wall_ms_mean": 264.582,
+            "user_s_total": 1.281411,
+            "sys_s_total": 2.201959,
+            "minor_faults_total": 34418,
+            "major_faults_total": 5249
+          }
+        ]
+      }
+    },
+    "current_all": {
+      "control_late_tokens_8_11": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 159.05812500000002,
+        "user_s_mean_of_run_totals": 1.363125,
+        "sys_s_mean_of_run_totals": 1.03705,
+        "minor_faults_mean_of_run_totals": 15024.5,
+        "major_faults_mean_of_run_totals": 1993.5,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              141.149,
+              106.271,
+              165.296,
+              112.678
+            ],
+            "wall_ms_mean": 131.3485,
+            "user_s_total": 1.251572,
+            "sys_s_total": 0.780096,
+            "minor_faults_total": 12501,
+            "major_faults_total": 1575
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              145.496,
+              191.586,
+              238.14,
+              171.849
+            ],
+            "wall_ms_mean": 186.76775,
+            "user_s_total": 1.474678,
+            "sys_s_total": 1.294004,
+            "minor_faults_total": 17548,
+            "major_faults_total": 2412
+          }
+        ]
+      },
+      "experimental_late_tokens_8_11": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 189.224,
+        "user_s_mean_of_run_totals": 1.480585,
+        "sys_s_mean_of_run_totals": 1.3758015000000001,
+        "minor_faults_mean_of_run_totals": 18280.5,
+        "major_faults_mean_of_run_totals": 2262.5,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              218.078,
+              192.707,
+              268.78,
+              189.949
+            ],
+            "wall_ms_mean": 217.3785,
+            "user_s_total": 1.596627,
+            "sys_s_total": 1.650349,
+            "minor_faults_total": 20419,
+            "major_faults_total": 2560
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              159.46,
+              131.737,
+              199.317,
+              153.764
+            ],
+            "wall_ms_mean": 161.0695,
+            "user_s_total": 1.364543,
+            "sys_s_total": 1.101254,
+            "minor_faults_total": 16142,
+            "major_faults_total": 1965
+          }
+        ]
+      },
+      "control_early_tokens_0_3": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 296.406,
+        "user_s_mean_of_run_totals": 1.543856,
+        "sys_s_mean_of_run_totals": 2.602899,
+        "minor_faults_mean_of_run_totals": 32704.5,
+        "major_faults_mean_of_run_totals": 4785.5,
+        "per_run": [
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              421.759,
+              390.085,
+              279.671,
+              226.994
+            ],
+            "wall_ms_mean": 329.62725,
+            "user_s_total": 1.609452,
+            "sys_s_total": 2.993656,
+            "minor_faults_total": 36457,
+            "major_faults_total": 5388
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              320.318,
+              281.812,
+              195.29,
+              255.319
+            ],
+            "wall_ms_mean": 263.18475,
+            "user_s_total": 1.47826,
+            "sys_s_total": 2.212142,
+            "minor_faults_total": 28952,
+            "major_faults_total": 4183
+          }
+        ]
+      },
+      "experimental_early_tokens_0_3": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 262.442875,
+        "user_s_mean_of_run_totals": 1.8583045,
+        "sys_s_mean_of_run_totals": 1.9189455,
+        "minor_faults_mean_of_run_totals": 31395,
+        "major_faults_mean_of_run_totals": 3958.5,
+        "per_run": [
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              302.483,
+              303.983,
+              208.957,
+              217.602
+            ],
+            "wall_ms_mean": 258.25625,
+            "user_s_total": 1.782777,
+            "sys_s_total": 1.877541,
+            "minor_faults_total": 32183,
+            "major_faults_total": 3952
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              315.602,
+              306.328,
+              218.327,
+              226.261
+            ],
+            "wall_ms_mean": 266.6295,
+            "user_s_total": 1.933832,
+            "sys_s_total": 1.96035,
+            "minor_faults_total": 30607,
+            "major_faults_total": 3965
+          }
+        ]
+      }
+    },
+    "current_down_only": {
+      "control_late_tokens_8_11": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 144.97825,
+        "user_s_mean_of_run_totals": 1.2551615,
+        "sys_s_mean_of_run_totals": 0.9401660000000001,
+        "minor_faults_mean_of_run_totals": 13532,
+        "major_faults_mean_of_run_totals": 1856.5,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              135.9,
+              113.36,
+              190.689,
+              119.809
+            ],
+            "wall_ms_mean": 139.9395,
+            "user_s_total": 1.124478,
+            "sys_s_total": 1.007378,
+            "minor_faults_total": 12481,
+            "major_faults_total": 1774
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              135.33,
+              130.234,
+              199.338,
+              135.166
+            ],
+            "wall_ms_mean": 150.017,
+            "user_s_total": 1.385845,
+            "sys_s_total": 0.872954,
+            "minor_faults_total": 14583,
+            "major_faults_total": 1939
+          }
+        ]
+      },
+      "experimental_late_tokens_8_11": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 188.21075000000002,
+        "user_s_mean_of_run_totals": 1.5562179999999999,
+        "sys_s_mean_of_run_totals": 1.2606380000000001,
+        "minor_faults_mean_of_run_totals": 16658.5,
+        "major_faults_mean_of_run_totals": 2188.5,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              178.275,
+              179.528,
+              277.629,
+              167.388
+            ],
+            "wall_ms_mean": 200.705,
+            "user_s_total": 1.500351,
+            "sys_s_total": 1.498709,
+            "minor_faults_total": 18393,
+            "major_faults_total": 2412
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              170.824,
+              161.223,
+              240.982,
+              129.837
+            ],
+            "wall_ms_mean": 175.7165,
+            "user_s_total": 1.612085,
+            "sys_s_total": 1.022567,
+            "minor_faults_total": 14924,
+            "major_faults_total": 1965
+          }
+        ]
+      },
+      "control_early_tokens_0_3": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 265.885875,
+        "user_s_mean_of_run_totals": 1.6629965,
+        "sys_s_mean_of_run_totals": 2.131259,
+        "minor_faults_mean_of_run_totals": 28009,
+        "major_faults_mean_of_run_totals": 3911,
+        "per_run": [
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              316.055,
+              258.58,
+              238.113,
+              287.92
+            ],
+            "wall_ms_mean": 275.167,
+            "user_s_total": 1.791798,
+            "sys_s_total": 2.128614,
+            "minor_faults_total": 28213,
+            "major_faults_total": 3855
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              290.324,
+              302.898,
+              182.667,
+              250.53
+            ],
+            "wall_ms_mean": 256.60475,
+            "user_s_total": 1.534195,
+            "sys_s_total": 2.133904,
+            "minor_faults_total": 27805,
+            "major_faults_total": 3967
+          }
+        ]
+      },
+      "experimental_early_tokens_0_3": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 269.356625,
+        "user_s_mean_of_run_totals": 1.6123,
+        "sys_s_mean_of_run_totals": 2.1906369999999997,
+        "minor_faults_mean_of_run_totals": 30065,
+        "major_faults_mean_of_run_totals": 4150,
+        "per_run": [
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              312.787,
+              294.263,
+              209.579,
+              207.182
+            ],
+            "wall_ms_mean": 255.95275,
+            "user_s_total": 1.423459,
+            "sys_s_total": 2.209327,
+            "minor_faults_total": 31320,
+            "major_faults_total": 4272
+          },
+          {
+            "start_token": 0,
+            "wall_ms_samples": [
+              297.245,
+              342.631,
+              219.466,
+              271.7
+            ],
+            "wall_ms_mean": 282.7605,
+            "user_s_total": 1.801141,
+            "sys_s_total": 2.171947,
+            "minor_faults_total": 28810,
+            "major_faults_total": 4028
+          }
+        ]
+      }
+    }
+  },
+  "random_advice_experiment": {
+    "sequential_control": {
+      "prompt": [
+        {
+          "wall_ms": 3608.553,
+          "major_faults": 10768,
+          "minor_faults": 149288,
+          "sys_s": 6.276393
+        },
+        {
+          "wall_ms": 2780.806,
+          "major_faults": 7159,
+          "minor_faults": 121362,
+          "sys_s": 4.339616
+        }
+      ],
+      "late_tokens_8_11": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 173.62175000000002,
+        "user_s_mean_of_run_totals": 1.4206385,
+        "sys_s_mean_of_run_totals": 1.2376174999999998,
+        "minor_faults_mean_of_run_totals": 15722,
+        "major_faults_mean_of_run_totals": 2153.5,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              227.871,
+              163.259,
+              187.849,
+              146.413
+            ],
+            "wall_ms_mean": 181.348,
+            "user_s_total": 1.450456,
+            "sys_s_total": 1.325905,
+            "minor_faults_total": 16254,
+            "major_faults_total": 2228
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              187.999,
+              142.827,
+              196.56,
+              136.196
+            ],
+            "wall_ms_mean": 165.8955,
+            "user_s_total": 1.390821,
+            "sys_s_total": 1.14933,
+            "minor_faults_total": 15190,
+            "major_faults_total": 2079
+          }
+        ]
+      }
+    },
+    "random_advice": {
+      "prompt": [
+        {
+          "wall_ms": 14965.829,
+          "major_faults": 913218,
+          "minor_faults": 2163,
+          "sys_s": 12.705046
+        },
+        {
+          "wall_ms": 18647.442,
+          "major_faults": 1165151,
+          "minor_faults": 2500,
+          "sys_s": 15.590258
+        }
+      ],
+      "late_tokens_8_11": {
+        "runs": 2,
+        "wall_ms_mean_of_run_means": 1103.505625,
+        "user_s_mean_of_run_totals": 5.7396555,
+        "sys_s_mean_of_run_totals": 2.592082,
+        "minor_faults_mean_of_run_totals": 54,
+        "major_faults_mean_of_run_totals": 196281,
+        "per_run": [
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              807.166,
+              980.863,
+              1461.16,
+              730.04
+            ],
+            "wall_ms_mean": 994.80725,
+            "user_s_total": 5.003735,
+            "sys_s_total": 2.481462,
+            "minor_faults_total": 45,
+            "major_faults_total": 173174
+          },
+          {
+            "start_token": 8,
+            "wall_ms_samples": [
+              1079.362,
+              667.867,
+              1908.847,
+              1192.74
+            ],
+            "wall_ms_mean": 1212.204,
+            "user_s_total": 6.475576,
+            "sys_s_total": 2.702702,
+            "minor_faults_total": 63,
+            "major_faults_total": 219388
+          }
+        ]
+      }
+    }
+  },
+  "lossless_weight_representation": {
+    "samples_per_tensor": 1048576,
+    "tensors": {
+      "blk.0.ffn_gate_exps.weight": {
+        "zero_fraction": 0.0077075958251953125,
+        "entropy_bits_per_code": 7.674579298887518
+      },
+      "blk.7.ffn_up_exps.weight": {
+        "zero_fraction": 0.007480621337890625,
+        "entropy_bits_per_code": 7.68597071963695
+      },
+      "blk.15.ffn_down_exps.weight": {
+        "zero_fraction": 0.007470130920410156,
+        "entropy_bits_per_code": 7.680364471161145
+      }
+    }
+  },
+  "decisions": {
+    "custom_tiled_engine": "Retained unchanged; large-batch improvement only, one-row decode remains stock",
+    "router_aware_reclaim_readahead": "Retained as a modest OLMoE/Linux paging optimization; double-digit controlled short, diverse-prompt, and batch gains with matching tested outputs and release PPL, but 100 t/s remains unmet and long HTTP is noisy; see olmoe_reclaim_readahead_results.json",
+    "previous_top8_prefetch": "Prefetch-only diagnostic with modest late-decode improvement on the repeated prompt, reduced diverse-prompt coverage, and no production integration without an authoritative full-cycle win; the later combined reclaim/readahead mechanism is evaluated separately",
+    "previous_top4_and_top16": "Rejected as prefetch-only variants; worse wall time or more faults/reclaim than top-8/control",
+    "current_router_and_down_only_prefetch": "Rejected as prefetch-only general wins; mixed cold/warm results and warm regressions",
+    "random_fadvise_and_madvise": "Rejected decisively; disables useful readahead and causes massive major-fault amplification",
+    "static_or_dynamic_expert_residency": "Not pursued as an 11x path; diverse held-out static hits are below LRU and the offline oracle gap is small",
+    "activation_fusion": "Not pursued as the primary next step; SWIGLU and graph barriers are small relative to expert projection/fault time",
+    "lossless_compression": "Rejected as an order-of-magnitude path; sampled codes have about 7.68 bits entropy and less than 0.8% zeros",
+    "exact_low_rank_factorization": "Rejected for the tested matrices; all 1152 modular determinants were nonzero and every sampled individual expert and cross-expert difference had rank at least 1023 of 1024; see olmoe_exact_rank_results.json",
+    "sparse_plus_low_rank_factorization": "Rejected as a 100 t/s path for largest-magnitude residuals; all 672 groups retained rank at least 129 even after 90% removal, and the best optimistic 1%-residual compute bound was 5.026x individual or 3.087x shared-base; see olmoe_sparse_rank_results.json",
+    "kronecker_factorization": "Rejected as a 100 t/s path for the tested matrices; all 8640 factor groups had nonzero rearranged-rank proofs across 144000 cases, and the best optimistic storage reduction was 20.6869x, below the required 25x; see olmoe_kronecker_rank_results.json",
+    "hybrid_kronecker_sparse": "Rejected after directly testing compounding; all 19200 eligible groups retained the same rank bound as pure Kronecker, the best hybrid storage bound fell to 17.1409x, and even pure Kronecker times the strongest measured paging factor was 23.5977x; see olmoe_hybrid_rank_results.json",
+    "biased_soa_decode_kernel": "Rejected; exact integer validation passed but all three scale-pipeline versions were slower on the real projection",
+    "expert_major_packing": "Rejected; bitwise-correct but cold and warm performance tied original layout"
+  },
+  "verification": {
+    "layout": "tools/gguf_expert_layout.py output matched the tested 48-projection layout byte-for-byte",
+    "benchmark_release_smoke": "passed",
+    "benchmark_asan_ubsan_smoke": "passed with detect_leaks=0 and halt_on_error=1",
+    "python_compile": "passed for tools/gguf_expert_layout.py",
+    "exact_rank_probe": "passed release and ASan/UBSan self-tests, synthetic rank tests, 216 real-model sanitizer cases, and reproduction of all 1152 deterministic results with the final checked-in tools",
+    "sparse_rank_probe": "passed release and ASan/UBSan self-tests, planted sparse-plus-low-rank synthetic tests, 1134 real-model sanitizer cases, and reproduction of all 6048 deterministic results with the final checked-in tools",
+    "kronecker_rank_probe": "passed release and ASan/UBSan self-tests, planted Kronecker synthetic tests, 27000 real-model sanitizer cases, and reproduction of all 144000 deterministic results with the final checked-in tools",
+    "hybrid_rank_probe": "passed release and ASan/UBSan self-tests, planted hybrid synthetic tests, 64800 real-model sanitizer cases, and reproduction of all 345600 deterministic results with the final checked-in tools",
+    "biased_soa_prototype_asan_ubsan": "passed differential and real-projection runs with detect_leaks=0 and halt_on_error=1",
+    "expert_major_packing_asan_ubsan": "passed with bitwise-identical output"
+  },
+  "decode_layout_experiments": {
+    "biased_soa_q8_0": {
+      "status": "rejected_slower",
+      "layout": "Offline XOR-0x80 biased weight codes, separate code/scale arrays, int16 activation group sums, exact 128*sum4 correction",
+      "validation": {
+        "randomized_full_range_cases": 34000,
+        "integer_results_exact": true,
+        "normal_scale_float_worst_absolute_error": 0,
+        "stock_scalar_reference_mismatches": 13690,
+        "stock_edge_cause": "Stock signed-byte pair accumulation can overflow on deliberate -128 patterns; SoA matched the scalar integer reference",
+        "real_projection_v3": {
+          "max_stock_soa_absolute_error": 1.78813934e-07,
+          "stock_scalar_absolute_error": 1.85929821e-07,
+          "soa_scalar_absolute_error": 1.53668225e-07
+        },
+        "asan_ubsan": "passed differential and real-projection runs"
+      },
+      "versions": {
+        "v1": {
+          "measured_rounds": 10,
+          "stock_seconds_median": 0.000254,
+          "stock_seconds_best": 0.000235,
+          "soa_seconds_median": 0.0004095,
+          "soa_seconds_best": 0.000337,
+          "paired_soa_stock_ratio_median": 1.5994670351362021,
+          "paired_soa_stock_ratio_mean": 1.6506496327687847,
+          "best_soa_stock_ratio": 1.4340425531914893,
+          "paired_rounds": [
+            {
+              "round": 2,
+              "stock_seconds": 0.000253,
+              "soa_seconds": 0.000548
+            },
+            {
+              "round": 3,
+              "stock_seconds": 0.000255,
+              "soa_seconds": 0.000553
+            },
+            {
+              "round": 4,
+              "stock_seconds": 0.000298,
+              "soa_seconds": 0.000487
+            },
+            {
+              "round": 5,
+              "stock_seconds": 0.000273,
+              "soa_seconds": 0.000416
+            },
+            {
+              "round": 6,
+              "stock_seconds": 0.000255,
+              "soa_seconds": 0.000399
+            },
+            {
+              "round": 7,
+              "stock_seconds": 0.000245,
+              "soa_seconds": 0.000428
+            },
+            {
+              "round": 8,
+              "stock_seconds": 0.000242,
+              "soa_seconds": 0.000403
+            },
+            {
+              "round": 9,
+              "stock_seconds": 0.000236,
+              "soa_seconds": 0.000344
+            },
+            {
+              "round": 10,
+              "stock_seconds": 0.000308,
+              "soa_seconds": 0.000337
+            },
+            {
+              "round": 11,
+              "stock_seconds": 0.000235,
+              "soa_seconds": 0.000349
+            }
+          ]
+        },
+        "v2": {
+          "measured_rounds": 10,
+          "stock_seconds_median": 0.0001985,
+          "stock_seconds_best": 0.000192,
+          "soa_seconds_median": 0.0003365,
+          "soa_seconds_best": 0.000268,
+          "paired_soa_stock_ratio_median": 1.5702433739290944,
+          "paired_soa_stock_ratio_mean": 1.703200968543996,
+          "best_soa_stock_ratio": 1.3958333333333333,
+          "paired_rounds": [
+            {
+              "round": 2,
+              "stock_seconds": 0.000203,
+              "soa_seconds": 0.000448
+            },
+            {
+              "round": 3,
+              "stock_seconds": 0.000198,
+              "soa_seconds": 0.000465
+            },
+            {
+              "round": 4,
+              "stock_seconds": 0.000199,
+              "soa_seconds": 0.000437
+            },
+            {
+              "round": 5,
+              "stock_seconds": 0.000195,
+              "soa_seconds": 0.000358
+            },
+            {
+              "round": 6,
+              "stock_seconds": 0.000253,
+              "soa_seconds": 0.00039
+            },
+            {
+              "round": 7,
+              "stock_seconds": 0.000197,
+              "soa_seconds": 0.000315
+            },
+            {
+              "round": 8,
+              "stock_seconds": 0.000236,
+              "soa_seconds": 0.000307
+            },
+            {
+              "round": 9,
+              "stock_seconds": 0.000193,
+              "soa_seconds": 0.000282
+            },
+            {
+              "round": 10,
+              "stock_seconds": 0.000239,
+              "soa_seconds": 0.000274
+            },
+            {
+              "round": 11,
+              "stock_seconds": 0.000192,
+              "soa_seconds": 0.000268
+            }
+          ]
+        },
+        "v3": {
+          "measured_rounds": 10,
+          "stock_seconds_median": 0.0002525,
+          "stock_seconds_best": 0.00022,
+          "soa_seconds_median": 0.0003095,
+          "soa_seconds_best": 0.000251,
+          "paired_soa_stock_ratio_median": 1.0815383709981168,
+          "paired_soa_stock_ratio_mean": 1.1831640326340558,
+          "best_soa_stock_ratio": 1.1409090909090907,
+          "paired_rounds": [
+            {
+              "round": 2,
+              "stock_seconds": 0.000327,
+              "soa_seconds": 0.000343
+            },
+            {
+              "round": 3,
+              "stock_seconds": 0.000348,
+              "soa_seconds": 0.000318
+            },
+            {
+              "round": 4,
+              "stock_seconds": 0.000288,
+              "soa_seconds": 0.000313
+            },
+            {
+              "round": 5,
+              "stock_seconds": 0.000269,
+              "soa_seconds": 0.000287
+            },
+            {
+              "round": 6,
+              "stock_seconds": 0.00032,
+              "soa_seconds": 0.000305
+            },
+            {
+              "round": 7,
+              "stock_seconds": 0.000228,
+              "soa_seconds": 0.000306
+            },
+            {
+              "round": 8,
+              "stock_seconds": 0.000221,
+              "soa_seconds": 0.000251
+            },
+            {
+              "round": 9,
+              "stock_seconds": 0.000223,
+              "soa_seconds": 0.000316
+            },
+            {
+              "round": 10,
+              "stock_seconds": 0.000236,
+              "soa_seconds": 0.000254
+            },
+            {
+              "round": 11,
+              "stock_seconds": 0.00022,
+              "soa_seconds": 0.000394
+            }
+          ]
+        }
+      },
+      "decision": "Rejected before full-model integration; even v3 with eight-block VNNI and vector scale expansion was slower than stock in paired real-projection rounds"
+    },
+    "expert_major_packing": {
+      "status": "rejected_tie",
+      "active_bytes": 855638016,
+      "segments": 384,
+      "weights_modified_numerically": false,
+      "output_validation": "Bitwise identical original and packed outputs in both orders",
+      "cold_validation_mean_seconds": {
+        "original": 0.36710149999999997,
+        "packed": 0.3699095
+      },
+      "cold_validation_mean_major_faults": {
+        "original": 8050.5,
+        "packed": 8008
+      },
+      "runs": [
+        {
+          "order": "original-first",
+          "validation": {
+            "original": {
+              "phase": "validate",
+              "round": -1,
+              "mode": "original",
+              "seconds": 0.349786,
+              "GBps": 2.446177,
+              "minflt": 24271,
+              "majflt": 8057,
+              "user_s": 0.149046,
+              "sys_s": 0.305891,
+              "checksum": -7257509
+            },
+            "packed": {
+              "phase": "validate",
+              "round": -1,
+              "mode": "packed",
+              "seconds": 0.366993,
+              "GBps": 2.331481,
+              "minflt": 23163,
+              "majflt": 8005,
+              "user_s": 0.234878,
+              "sys_s": 0.204131,
+              "checksum": -7257509
+            }
+          },
+          "warm_paired_packed_original_ratio_median": 0.9768736087064062,
+          "warm_paired_packed_original_ratio_mean": 1.0587146771444824,
+          "warm_rounds": [
+            {
+              "round": 1,
+              "original_seconds": 0.024905,
+              "packed_seconds": 0.024406
+            },
+            {
+              "round": 2,
+              "original_seconds": 0.024301,
+              "packed_seconds": 0.02373
+            },
+            {
+              "round": 3,
+              "original_seconds": 0.024957,
+              "packed_seconds": 0.043202
+            },
+            {
+              "round": 4,
+              "original_seconds": 0.026049,
+              "packed_seconds": 0.044346
+            },
+            {
+              "round": 5,
+              "original_seconds": 0.026761,
+              "packed_seconds": 0.02351
+            },
+            {
+              "round": 6,
+              "original_seconds": 0.047028,
+              "packed_seconds": 0.023133
+            },
+            {
+              "round": 7,
+              "original_seconds": 0.047285,
+              "packed_seconds": 0.023091
+            },
+            {
+              "round": 8,
+              "original_seconds": 0.024258,
+              "packed_seconds": 0.023697
+            },
+            {
+              "round": 9,
+              "original_seconds": 0.045625,
+              "packed_seconds": 0.024111
+            },
+            {
+              "round": 10,
+              "original_seconds": 0.025134,
+              "packed_seconds": 0.025501
+            },
+            {
+              "round": 11,
+              "original_seconds": 0.024976,
+              "packed_seconds": 0.046886
+            }
+          ]
+        },
+        {
+          "order": "packed-first",
+          "validation": {
+            "packed": {
+              "phase": "validate",
+              "round": -1,
+              "mode": "packed",
+              "seconds": 0.372826,
+              "GBps": 2.295006,
+              "minflt": 22672,
+              "majflt": 8011,
+              "user_s": 0.171384,
+              "sys_s": 0.225319,
+              "checksum": -7257509
+            },
+            "original": {
+              "phase": "validate",
+              "round": -1,
+              "mode": "original",
+              "seconds": 0.384417,
+              "GBps": 2.225806,
+              "minflt": 24022,
+              "majflt": 8044,
+              "user_s": 0.266275,
+              "sys_s": 0.285286,
+              "checksum": -7257509
+            }
+          },
+          "warm_paired_packed_original_ratio_median": 1.0132287087629925,
+          "warm_paired_packed_original_ratio_mean": 1.0214938073199753,
+          "warm_rounds": [
+            {
+              "round": 1,
+              "original_seconds": 0.025376,
+              "packed_seconds": 0.025108
+            },
+            {
+              "round": 2,
+              "original_seconds": 0.037435,
+              "packed_seconds": 0.024624
+            },
+            {
+              "round": 3,
+              "original_seconds": 0.023373,
+              "packed_seconds": 0.024402
+            },
+            {
+              "round": 4,
+              "original_seconds": 0.044888,
+              "packed_seconds": 0.024154
+            },
+            {
+              "round": 5,
+              "original_seconds": 0.023515,
+              "packed_seconds": 0.024024
+            },
+            {
+              "round": 6,
+              "original_seconds": 0.02363,
+              "packed_seconds": 0.045565
+            },
+            {
+              "round": 7,
+              "original_seconds": 0.023829,
+              "packed_seconds": 0.046217
+            },
+            {
+              "round": 8,
+              "original_seconds": 0.02366,
+              "packed_seconds": 0.024492
+            },
+            {
+              "round": 9,
+              "original_seconds": 0.045934,
+              "packed_seconds": 0.024496
+            },
+            {
+              "round": 10,
+              "original_seconds": 0.045232,
+              "packed_seconds": 0.024243
+            },
+            {
+              "round": 11,
+              "original_seconds": 0.024341,
+              "packed_seconds": 0.024663
+            }
+          ]
+        }
+      ],
+      "decision": "Rejected; cold fault counts and warm paired timings were tied, so expert-pipelined integration is not justified",
+      "asan_ubsan": "passed with bitwise-identical output"
+    }
+  }
+}

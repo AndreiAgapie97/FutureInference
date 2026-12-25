@@ -1,0 +1,1134 @@
+{
+  "status": "rejected_no_repeatable_full_cycle_win",
+  "target_completion_tps": 100,
+  "base_runtime_commit": "3eb48dc7ea7bfedc76724ce88c37ac02825f268d",
+  "patch": {
+    "file": "patches/olmoe-adaptive-reclaim.patch",
+    "sha256": "d65b78701d8ff9223f74e9b047d3b7bc82abe8a7934a62e5b8d00960f8c0c872",
+    "composition": "Apply q8-tiled-moe.patch, then olmoe-reclaim-readahead.patch, then this experimental patch.",
+    "apply_check": "Passed on an independent clean source copy and reproduced the tested diff byte-for-byte.",
+    "build": "Release llama-server and llama-perplexity compiled and linked successfully.",
+    "default_unchanged": "The existing default remains mode 2. Modes 8 and 9 are opt-in experiments and are not recommended."
+  },
+  "host": {
+    "cpu": "Intel Xeon Platinum 8581C @ 2.30GHz",
+    "visible_cpus": 5,
+    "cgroup_cpu_max": "400000 100000",
+    "cgroup_memory_max_bytes": 4236247040,
+    "swap": false,
+    "gpu": false,
+    "model_filesystem": "virtiofs"
+  },
+  "model": {
+    "id": "bartowski/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "file": "OLMoE-1B-7B-0924-Instruct-Q8_0.gguf",
+    "file_bytes": 7359943488,
+    "sha256": "01b8d6d368bec0bb863bc33d0dc02a7dac5c52138e8ec7f3ce900caa17d30f3b",
+    "layers": 16,
+    "expert_count": 64,
+    "experts_used": 8,
+    "weights_modified": false,
+    "expert_selection_modified": false
+  },
+  "machine_interfaces": {
+    "probe": "tools/machine_interface_probe.cpp",
+    "probe_compile": "g++ -std=c++17 -O2 -Wall -Wextra -Werror tools/machine_interface_probe.cpp -o /tmp/machine-interface-probe",
+    "hardware_pmu": {
+      "cpu_cycles": {
+        "available": false,
+        "open_errno": 2,
+        "error": "No such file or directory"
+      },
+      "instructions": {
+        "available": false,
+        "open_errno": 2,
+        "error": "No such file or directory"
+      },
+      "cache_references": {
+        "available": false,
+        "open_errno": 2,
+        "error": "No such file or directory"
+      },
+      "cache_misses": {
+        "available": false,
+        "open_errno": 2,
+        "error": "No such file or directory"
+      },
+      "stalled_frontend": {
+        "available": false,
+        "open_errno": 2,
+        "error": "No such file or directory"
+      },
+      "stalled_backend": {
+        "available": false,
+        "open_errno": 2,
+        "error": "No such file or directory"
+      }
+    },
+    "software_pmu": {
+      "page_faults": {
+        "available": true,
+        "read_bytes": 8
+      },
+      "major_faults": {
+        "available": true,
+        "read_bytes": 8
+      },
+      "scope_note": "perf_event_open pid=0 measures the calling thread only; cgroup counters were used for worker-inclusive feedback."
+    },
+    "perf_event_paranoid": 2,
+    "pagemap": {
+      "bytes": 2048,
+      "pages": 256,
+      "present": 256,
+      "soft_dirty": 0,
+      "file_shared": 256,
+      "exclusive": 256,
+      "pfn_nonzero": 0,
+      "consequence": "Present and sharing bits are readable, but PFNs are unavailable for physical page coloring."
+    },
+    "pressure_stall_information": {
+      "memory": "/proc/pressure/memory absent",
+      "cpu": "/proc/pressure/cpu absent"
+    },
+    "cgroup_snapshot": {
+      "memory_max_bytes": 4236247040,
+      "memory_current_bytes": 4160708608,
+      "memory_stat": {
+        "anon": 33083392,
+        "file": 4107673600,
+        "file_mapped": 16723968,
+        "inactive_file": 545681408,
+        "active_file": 3562004480,
+        "workingset_refault_file": 52789296,
+        "pgscan_direct": 121867049,
+        "pgsteal_direct": 71313699,
+        "pgfault": 82468064,
+        "pgmajfault": 1237586
+      },
+      "note": "Counter values are one post-benchmark snapshot, not stable constants."
+    },
+    "cache_topology": [
+      {
+        "level": 1,
+        "type": "Data",
+        "size": "48K",
+        "ways": 12,
+        "sets": 64,
+        "line_bytes": 64,
+        "shared_cpus": "0-1"
+      },
+      {
+        "level": 1,
+        "type": "Instruction",
+        "size": "32K",
+        "ways": 8,
+        "sets": 64,
+        "line_bytes": 64,
+        "shared_cpus": "0-1"
+      },
+      {
+        "level": 2,
+        "type": "Unified",
+        "size": "2048K",
+        "ways": 16,
+        "sets": 2048,
+        "line_bytes": 64,
+        "shared_cpus": "0-1"
+      },
+      {
+        "level": 3,
+        "type": "Unified",
+        "size": "266240K",
+        "ways": 20,
+        "sets": 212992,
+        "line_bytes": 64,
+        "shared_cpus": "0-4"
+      }
+    ],
+    "unavailable": [
+      "/dev/cpu/0/msr",
+      "/dev/mem",
+      "/dev/userfaultfd",
+      "/sys/fs/resctrl"
+    ]
+  },
+  "implementation": {
+    "mode_8": {
+      "name": "pressure/refault hysteresis",
+      "readahead": "Same previous+current router readahead(2) as mode 2.",
+      "policy": "Initially retain pages. Reclaim at >=95% of memory.max; stop at <=85%. In between, refault_delta>32 stops reclaim, zero refault and major deltas permit it, otherwise retain prior state.",
+      "fallback": "If cgroup counters are unavailable, use current-range reclaim as in mode 2.",
+      "observed": "Only two graph decisions skipped reclaim; steady-state memory pressure overrode the refault backoff."
+    },
+    "mode_9": {
+      "name": "refault-driven hot/cold reclaim",
+      "readahead": "Same previous+current router readahead(2) as mode 2.",
+      "policy": "At <=85% of memory.max, skip reclaim. Above that, refault_delta>32 protects the union of current and previous router experts and reclaims only cold complement ranges; otherwise reclaim current ranges as in mode 2.",
+      "fallback": "If cgroup counters are unavailable, use current-range reclaim as in mode 2.",
+      "range_safety": "Uses the existing shared read-only file-backed host-mapping checks. Complement ranges are emitted only for page-aligned expert strides so page rounding cannot overlap a protected adjacent expert.",
+      "observed": "The final smoke and A/B runs selected action=2 (cold complement), so the tested path was exercised."
+    },
+    "math": "No weights, activations, expert selection, or model math are changed."
+  },
+  "performance": {
+    "method": "Authenticated loopback-only HTTP, complete non-streaming response wall time, temperature 0, seed 42, prompt cache disabled globally and per request. Fresh server per run; one warmup and four measured requests per run. Mode 8 used 2/8/8/2. Mode 9 used 2/9/9/2 followed by an independent 9/2/2/9 confirmation. Every ordered pair below is normalized as test mode divided by mode 2 regardless of run order.",
+    "server_args": [
+      "-t",
+      "5",
+      "-ngl",
+      "0",
+      "-c",
+      "512",
+      "-b",
+      "512",
+      "-ub",
+      "512",
+      "-lm",
+      "mmap",
+      "--no-host",
+      "--no-repack",
+      "--poll",
+      "50"
+    ],
+    "prompt": "Explain Rayleigh scattering in two sentences.",
+    "warmup_requests_per_run": 1,
+    "measured_requests_per_run": 4,
+    "max_completion_tokens": 16,
+    "mode_8_experiment": {
+      "run_order": [
+        2,
+        8,
+        8,
+        2
+      ],
+      "runs": [
+        {
+          "mode": 2,
+          "ready_seconds": 4.984757572001399,
+          "wall_seconds": [
+            4.2626055009968695,
+            4.838968230000319,
+            4.508711899001355,
+            4.778036625000823
+          ],
+          "completion_tps": [
+            3.753572784593408,
+            3.3064899870191846,
+            3.5486853803064853,
+            3.3486557880868575
+          ],
+          "total_tps": [
+            10.322325157631873,
+            9.092847464302757,
+            9.758884795842835,
+            9.208803417238858
+          ],
+          "server_generation_tps": [
+            5.696655379693475,
+            5.248702783107155,
+            5.777793014031949,
+            6.085918563917968
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.489350985001484,
+          "mean_total_tps": 9.595715208754081,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 35994,
+            "reclaim_bytes": 80350126080,
+            "skipped_ranges": 0,
+            "line": "LLAMA_MOE_ADVICE_DEBUG"
+          }
+        },
+        {
+          "mode": 8,
+          "ready_seconds": 4.869696420999389,
+          "wall_seconds": [
+            3.914935421998962,
+            4.003643456999271,
+            4.424352627000189,
+            4.279824209999788
+          ],
+          "completion_tps": [
+            4.086912879863141,
+            3.9963598586753264,
+            3.616348277114693,
+            3.738471305110168
+          ],
+          "total_tps": [
+            11.23901041962364,
+            10.989989611357148,
+            9.944957762065405,
+            10.280796089052961
+          ],
+          "server_generation_tps": [
+            6.817816135316378,
+            6.847945479397271,
+            6.3650968640440775,
+            5.974286670171581
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.859523080190832,
+          "mean_total_tps": 10.613688470524789,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 35226,
+            "reclaim_bytes": 78635704320,
+            "skipped_ranges": 0,
+            "reclaim_skips": 2,
+            "refault_delta": 9939,
+            "major_delta": 102,
+            "memory_current": 4236161024,
+            "reclaim": 1,
+            "counters": 1,
+            "line": "LLAMA_MOE_ADVICE_ADAPTIVE"
+          }
+        },
+        {
+          "mode": 8,
+          "ready_seconds": 5.075862082998356,
+          "wall_seconds": [
+            4.021736229002272,
+            6.40188266900077,
+            4.289941818999068,
+            4.065468704000523
+          ],
+          "completion_tps": [
+            3.978381248530897,
+            2.49926479869356,
+            3.7296543111936957,
+            3.935585578178378
+          ],
+          "total_tps": [
+            10.940548433459966,
+            6.87297819640729,
+            10.256549355782663,
+            10.822860339990541
+          ],
+          "server_generation_tps": [
+            6.495384812577837,
+            3.409936418325544,
+            6.255543975848596,
+            6.758047482942688
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.535721484149133,
+          "mean_total_tps": 9.723234081410116,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 35226,
+            "reclaim_bytes": 78635704320,
+            "skipped_ranges": 0,
+            "reclaim_skips": 2,
+            "refault_delta": 11368,
+            "major_delta": 117,
+            "memory_current": 4236140544,
+            "reclaim": 1,
+            "counters": 1,
+            "line": "LLAMA_MOE_ADVICE_ADAPTIVE"
+          }
+        },
+        {
+          "mode": 2,
+          "ready_seconds": 4.762857535999501,
+          "wall_seconds": [
+            4.303577746999508,
+            4.472267825000017,
+            4.439957096001308,
+            4.6658270270017965
+          ],
+          "completion_tps": [
+            3.717836865188584,
+            3.577603271109985,
+            3.603638425787907,
+            3.4291884177029606
+          ],
+          "total_tps": [
+            10.224051379268605,
+            9.83840899555246,
+            9.910005670916744,
+            9.430268148683142
+          ],
+          "server_generation_tps": [
+            5.636938330767274,
+            5.599724941510873,
+            6.088675469538357,
+            6.108011634540561
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.582066744947359,
+          "mean_total_tps": 9.850683548605238,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 35994,
+            "reclaim_bytes": 80350126080,
+            "skipped_ranges": 0,
+            "line": "LLAMA_MOE_ADVICE_DEBUG"
+          }
+        }
+      ],
+      "ordered_pairs": [
+        {
+          "run_indices": [
+            0,
+            1
+          ],
+          "run_order": [
+            2,
+            8
+          ],
+          "control_mode": 2,
+          "test_mode": 8,
+          "control_mean_completion_tps": 3.489350985001484,
+          "test_mean_completion_tps": 3.859523080190832,
+          "completion_ratio": 1.1060862311588844,
+          "completion_delta_percent": 10.608623115888438,
+          "control_mean_total_tps": 9.595715208754081,
+          "test_mean_total_tps": 10.613688470524789,
+          "total_ratio": 1.1060862311588844,
+          "total_delta_percent": 10.608623115888438
+        },
+        {
+          "run_indices": [
+            2,
+            3
+          ],
+          "run_order": [
+            8,
+            2
+          ],
+          "control_mode": 2,
+          "test_mode": 8,
+          "control_mean_completion_tps": 3.582066744947359,
+          "test_mean_completion_tps": 3.535721484149133,
+          "completion_ratio": 0.9870618656496007,
+          "completion_delta_percent": -1.2938134350399255,
+          "control_mean_total_tps": 9.850683548605238,
+          "test_mean_total_tps": 9.723234081410116,
+          "total_ratio": 0.9870618656496007,
+          "total_delta_percent": -1.2938134350399255
+        }
+      ],
+      "pooled": {
+        "2": {
+          "requests": 8,
+          "mean_completion_tps": 3.5357088649744215,
+          "median_completion_tps": 3.563144325708235,
+          "stdev_completion_tps": 0.16302936004324098,
+          "mean_total_tps": 9.72319937867966,
+          "median_total_tps": 9.798646895697647,
+          "stdev_total_tps": 0.44833074011891283
+        },
+        "8": {
+          "requests": 8,
+          "mean_completion_tps": 3.6976222821699825,
+          "median_completion_tps": 3.8370284416442733,
+          "stdev_completion_tps": 0.5101266302411066,
+          "mean_total_tps": 10.168461275967452,
+          "median_total_tps": 10.551828214521752,
+          "stdev_total_tps": 1.4028482331630432
+        },
+        "test_vs_control": {
+          "completion_ratio": 1.0457937639604646,
+          "completion_delta_percent": 4.579376396046464,
+          "total_ratio": 1.0457937639604646,
+          "total_delta_percent": 4.579376396046464
+        }
+      },
+      "positive_pairs": 1,
+      "negative_pairs": 1,
+      "all_outputs_identical": true
+    },
+    "mode_9_experiment": {
+      "run_order": [
+        2,
+        9,
+        9,
+        2,
+        9,
+        2,
+        2,
+        9
+      ],
+      "runs": [
+        {
+          "mode": 2,
+          "ready_seconds": 5.289068510999641,
+          "wall_seconds": [
+            4.0914105259980715,
+            4.3565190990011615,
+            4.871426017998601,
+            4.971536342000036
+          ],
+          "completion_tps": [
+            3.9106317731577205,
+            3.6726569163138505,
+            3.284459199602812,
+            3.218321037871211
+          ],
+          "total_tps": [
+            10.754237376183731,
+            10.099806519863089,
+            9.032262798907734,
+            8.850382854145831
+          ],
+          "server_generation_tps": [
+            6.027417516800421,
+            6.320265552277444,
+            5.950133124311767,
+            5.627647808293802
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.5215172317363983,
+          "mean_total_tps": 9.684172387275096,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 35994,
+            "reclaim_bytes": 80350126080,
+            "skipped_ranges": 0,
+            "line": "LLAMA_MOE_ADVICE_DEBUG"
+          }
+        },
+        {
+          "mode": 9,
+          "ready_seconds": 5.262501749999501,
+          "wall_seconds": [
+            4.3054879199989955,
+            4.1514709900002345,
+            4.4003368920020876,
+            4.772062932999688
+          ],
+          "completion_tps": [
+            3.716187409487316,
+            3.854055595845341,
+            3.6360852345376307,
+            3.3528476519781565
+          ],
+          "total_tps": [
+            10.219515376090119,
+            10.598652888574687,
+            9.999234394978485,
+            9.22033104293993
+          ],
+          "server_generation_tps": [
+            6.050441319189822,
+            5.879913353596821,
+            6.4140363060111065,
+            5.764747569390267
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.639793972962111,
+          "mean_total_tps": 10.009433425645806,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 36435,
+            "reclaim_bytes": 368508088320,
+            "skipped_ranges": 0,
+            "reclaim_skips": 2,
+            "refault_delta": 18779,
+            "major_delta": 198,
+            "memory_current": 4236087296,
+            "action": 2,
+            "counters": 1,
+            "line": "LLAMA_MOE_ADVICE_ADAPTIVE"
+          }
+        },
+        {
+          "mode": 9,
+          "ready_seconds": 4.977960054002324,
+          "wall_seconds": [
+            4.250039995000407,
+            4.355722152999078,
+            4.284631765000086,
+            4.111061820000032
+          ],
+          "completion_tps": [
+            3.7646704545890914,
+            3.6733288850812946,
+            3.734276567405246,
+            3.891938555183263
+          ],
+          "total_tps": [
+            10.352843750120002,
+            10.10165443397356,
+            10.269260560364426,
+            10.702831026753973
+          ],
+          "server_generation_tps": [
+            6.101271342247156,
+            5.647675416798446,
+            5.819118519926602,
+            6.7532706089559165
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.766053615564724,
+          "mean_total_tps": 10.35664744280299,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 36435,
+            "reclaim_bytes": 368508088320,
+            "skipped_ranges": 0,
+            "reclaim_skips": 2,
+            "refault_delta": 23379,
+            "major_delta": 227,
+            "memory_current": 4236165120,
+            "action": 2,
+            "counters": 1,
+            "line": "LLAMA_MOE_ADVICE_ADAPTIVE"
+          }
+        },
+        {
+          "mode": 2,
+          "ready_seconds": 4.978727212001104,
+          "wall_seconds": [
+            3.763237969000329,
+            4.52438431200062,
+            4.540224025000498,
+            4.6235512789971835
+          ],
+          "completion_tps": [
+            4.251657782951807,
+            3.5363927767057923,
+            3.524055181395646,
+            3.4605434296102993
+          ],
+          "total_tps": [
+            11.69205890311747,
+            9.72508013594093,
+            9.691151748838026,
+            9.516494431428324
+          ],
+          "server_generation_tps": [
+            6.77916770802215,
+            5.587432894930932,
+            6.10349575684975,
+            5.639184664124523
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.6931622926658862,
+          "mean_total_tps": 10.156196304831187,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 35994,
+            "reclaim_bytes": 80350126080,
+            "skipped_ranges": 0,
+            "line": "LLAMA_MOE_ADVICE_DEBUG"
+          }
+        },
+        {
+          "mode": 9,
+          "ready_seconds": 4.990045960999851,
+          "wall_seconds": [
+            4.151889253000263,
+            4.436548465000669,
+            4.653187029998662,
+            5.752160988999094
+          ],
+          "completion_tps": [
+            3.8536673367282095,
+            3.606407126220267,
+            3.438503523896524,
+            2.781563316916845
+          ],
+          "total_tps": [
+            10.597585176002577,
+            9.917619597105734,
+            9.455884690715441,
+            7.649299121521324
+          ],
+          "server_generation_tps": [
+            6.4021934768477475,
+            5.828540653876776,
+            5.347404850951785,
+            4.0557311536932845
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.4200353259404612,
+          "mean_total_tps": 9.405097146336269,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 36435,
+            "reclaim_bytes": 368508088320,
+            "skipped_ranges": 0,
+            "reclaim_skips": 2,
+            "refault_delta": 10920,
+            "major_delta": 127,
+            "memory_current": 4236242944,
+            "action": 2,
+            "counters": 1,
+            "line": "LLAMA_MOE_ADVICE_ADAPTIVE"
+          }
+        },
+        {
+          "mode": 2,
+          "ready_seconds": 4.866058724997856,
+          "wall_seconds": [
+            4.042278117998649,
+            4.616211202999693,
+            5.521178396997129,
+            4.9208506800023315
+          ],
+          "completion_tps": [
+            3.958164068117529,
+            3.4660459186969015,
+            2.8979320807134425,
+            3.2514703331726413
+          ],
+          "total_tps": [
+            10.884951187323205,
+            9.531626276416478,
+            7.969313221961967,
+            8.941543416224764
+          ],
+          "server_generation_tps": [
+            6.317587658634626,
+            5.593700449136854,
+            4.450748022384296,
+            5.380061920926002
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.393403100175129,
+          "mean_total_tps": 9.331858525481604,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 35994,
+            "reclaim_bytes": 80350126080,
+            "skipped_ranges": 0,
+            "line": "LLAMA_MOE_ADVICE_DEBUG"
+          }
+        },
+        {
+          "mode": 2,
+          "ready_seconds": 4.88314445099968,
+          "wall_seconds": [
+            4.261691045998305,
+            4.336213916998531,
+            4.278885015999549,
+            4.489411905000452
+          ],
+          "completion_tps": [
+            3.7543782098009846,
+            3.6898548610062543,
+            3.739291880986055,
+            3.5639411884168353
+          ],
+          "total_tps": [
+            10.324540076952708,
+            10.147100867767199,
+            10.283052672711651,
+            9.800838268146297
+          ],
+          "server_generation_tps": [
+            5.837414010027121,
+            5.774249924934751,
+            6.377133470002389,
+            5.871864179866944
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.6868665350525323,
+          "mean_total_tps": 10.138882971394464,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 35994,
+            "reclaim_bytes": 80350126080,
+            "skipped_ranges": 0,
+            "line": "LLAMA_MOE_ADVICE_DEBUG"
+          }
+        },
+        {
+          "mode": 9,
+          "ready_seconds": 4.453685734999453,
+          "wall_seconds": [
+            4.238351583000622,
+            4.615646807000303,
+            4.4992440169990005,
+            4.186110820002796
+          ],
+          "completion_tps": [
+            3.7750525615131947,
+            3.4664697428177695,
+            3.5561529758219277,
+            3.8221635040204966
+          ],
+          "total_tps": [
+            10.381394544161285,
+            9.532791792748867,
+            9.7794206835103,
+            10.510949636056365
+          ],
+          "server_generation_tps": [
+            6.1460800301567655,
+            5.175786978410067,
+            5.917771383077857,
+            6.930583277888667
+          ],
+          "prompt_tokens": [
+            28,
+            28,
+            28,
+            28
+          ],
+          "completion_tokens": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "outputs": [
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-",
+            "Rayleigh scattering is a type of elastic scattering of light caused by the small-"
+          ],
+          "mean_completion_tps": 3.6549596960433473,
+          "mean_total_tps": 10.051139164119204,
+          "debug_counters": {
+            "readahead_calls": 62490,
+            "readahead_bytes": 139497676800,
+            "willneed_calls": 0,
+            "reclaim_calls": 36435,
+            "reclaim_bytes": 368508088320,
+            "skipped_ranges": 0,
+            "reclaim_skips": 2,
+            "refault_delta": 9863,
+            "major_delta": 117,
+            "memory_current": 4236247040,
+            "action": 2,
+            "counters": 1,
+            "line": "LLAMA_MOE_ADVICE_ADAPTIVE"
+          }
+        }
+      ],
+      "ordered_pairs": [
+        {
+          "run_indices": [
+            0,
+            1
+          ],
+          "run_order": [
+            2,
+            9
+          ],
+          "control_mode": 2,
+          "test_mode": 9,
+          "control_mean_completion_tps": 3.5215172317363983,
+          "test_mean_completion_tps": 3.639793972962111,
+          "completion_ratio": 1.0335868699320243,
+          "completion_delta_percent": 3.358686993202431,
+          "control_mean_total_tps": 9.684172387275096,
+          "test_mean_total_tps": 10.009433425645806,
+          "total_ratio": 1.0335868699320243,
+          "total_delta_percent": 3.358686993202431
+        },
+        {
+          "run_indices": [
+            2,
+            3
+          ],
+          "run_order": [
+            9,
+            2
+          ],
+          "control_mode": 2,
+          "test_mode": 9,
+          "control_mean_completion_tps": 3.6931622926658862,
+          "test_mean_completion_tps": 3.766053615564724,
+          "completion_ratio": 1.019736831777902,
+          "completion_delta_percent": 1.9736831777902086,
+          "control_mean_total_tps": 10.156196304831187,
+          "test_mean_total_tps": 10.35664744280299,
+          "total_ratio": 1.0197368317779019,
+          "total_delta_percent": 1.9736831777901864
+        },
+        {
+          "run_indices": [
+            4,
+            5
+          ],
+          "run_order": [
+            9,
+            2
+          ],
+          "control_mode": 2,
+          "test_mode": 9,
+          "control_mean_completion_tps": 3.393403100175129,
+          "test_mean_completion_tps": 3.4200353259404612,
+          "completion_ratio": 1.0078482352314577,
+          "completion_delta_percent": 0.7848235231457723,
+          "control_mean_total_tps": 9.331858525481604,
+          "test_mean_total_tps": 9.405097146336269,
+          "total_ratio": 1.007848235231458,
+          "total_delta_percent": 0.7848235231457945
+        },
+        {
+          "run_indices": [
+            6,
+            7
+          ],
+          "run_order": [
+            2,
+            9
+          ],
+          "control_mode": 2,
+          "test_mode": 9,
+          "control_mean_completion_tps": 3.6868665350525323,
+          "test_mean_completion_tps": 3.6549596960433473,
+          "completion_ratio": 0.9913458112177824,
+          "completion_delta_percent": -0.8654188782217576,
+          "control_mean_total_tps": 10.138882971394464,
+          "test_mean_total_tps": 10.051139164119204,
+          "total_ratio": 0.9913458112177823,
+          "total_delta_percent": -0.8654188782217687
+        }
+      ],
+      "pooled": {
+        "2": {
+          "requests": 16,
+          "mean_completion_tps": 3.5737372899074864,
+          "median_completion_tps": 3.550166982561314,
+          "stdev_completion_tps": 0.3269155090080722,
+          "mean_total_tps": 9.827777547245589,
+          "median_total_tps": 9.762959202043614,
+          "stdev_total_tps": 0.8990176497721986
+        },
+        "9": {
+          "requests": 16,
+          "mean_completion_tps": 3.620210652627661,
+          "median_completion_tps": 3.6947581472843054,
+          "stdev_completion_tps": 0.2744336298627836,
+          "mean_total_tps": 9.955579294726068,
+          "median_total_tps": 10.16058490503184,
+          "stdev_total_tps": 0.7546924821226546
+        },
+        "test_vs_control": {
+          "completion_ratio": 1.0130041351532524,
+          "completion_delta_percent": 1.3004135153252383,
+          "total_ratio": 1.0130041351532522,
+          "total_delta_percent": 1.300413515325216
+        }
+      },
+      "positive_pairs": 3,
+      "negative_pairs": 1,
+      "all_outputs_identical": true
+    }
+  },
+  "verification": {
+    "release_build": true,
+    "independent_apply_and_byte_compare": true,
+    "machine_probe_compiled_with_Werror": true,
+    "mode_8_outputs_identical": true,
+    "mode_9_outputs_identical": true,
+    "sanitizer_and_perplexity": "Not run for final validation because both policies failed the performance gate and are not retained as runtime defaults. This is not a production-ready patch."
+  },
+  "conclusion": "Both telemetry-driven policies were rejected. Mode 8 had one positive and one negative ordered pair. Mode 9 had three positive pairs and one negative pair across the initial and reverse-order confirmation; its pooled completion difference was only +1.30%, within observed run noise and not a repeatable full-cycle win. The best validated runtime remains existing mode-2 router-aware readahead/reclaim. No previous t/s result is improved or replaced, and 100 t/s remains unmet."
+}

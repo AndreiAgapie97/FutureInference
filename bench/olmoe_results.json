@@ -1,0 +1,97 @@
+{
+  "hardware": {
+    "cpu": "Intel Xeon Platinum 8581C @ 2.30GHz",
+    "cores": 5,
+    "memory_total_gib": 5.9,
+    "memory_available_gib": 5.6,
+    "swap": false,
+    "gpu": false
+  },
+  "runtime": {
+    "version": "1.2.0-dev",
+    "build_commit": "3eb48dc7ea7bfedc76724ce88c37ac02825f268d",
+    "build_number": 1
+  },
+  "model": {
+    "repo": "bartowski/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "snapshot": "7448e4317d367a3d6838fe367fe996758da6fc6e",
+    "params": 6919161856,
+    "type": "olmoe A1.7B"
+  },
+  "benchmark": {
+    "tool": "llama-bench",
+    "prompt_tokens": 128,
+    "generation_tokens": 64,
+    "repetitions": 1,
+    "threads": 5,
+    "gpu_layers": 0
+  },
+  "runs": [
+    {
+      "name": "q4_k_m_baseline",
+      "filename": "OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf",
+      "file_bytes": 4213513024,
+      "load_mode": "auto",
+      "no_host": false,
+      "repack": true,
+      "n_cpu_moe": 0,
+      "prompt_tps": 96.589827,
+      "generation_tps": 26.554503,
+      "peak_rss_kib": 4073088,
+      "elapsed_seconds": 11.982,
+      "returncode": 0
+    },
+    {
+      "name": "q8_0_mmap",
+      "filename": "OLMoE-1B-7B-0924-Instruct-Q8_0.gguf",
+      "file_bytes": 7359943488,
+      "load_mode": "mmap",
+      "no_host": true,
+      "repack": false,
+      "n_cpu_moe": 0,
+      "prompt_tps": 28.57,
+      "generation_tps": 8.17,
+      "peak_rss_kib": 4060420,
+      "elapsed_seconds": 20.647,
+      "returncode": 0
+    },
+    {
+      "name": "q8_0_mmap_explicit_ncmoe0",
+      "filename": "OLMoE-1B-7B-0924-Instruct-Q8_0.gguf",
+      "file_bytes": 7359943488,
+      "load_mode": "mmap",
+      "no_host": true,
+      "repack": false,
+      "n_cpu_moe": 0,
+      "prompt_tps": 27.430071,
+      "generation_tps": 8.90215,
+      "peak_rss_kib": 4061608,
+      "elapsed_seconds": 20.182,
+      "returncode": 0
+    }
+  ],
+  "generation_smoke": {
+    "tool": "llama-cli",
+    "filename": "OLMoE-1B-7B-0924-Instruct-Q8_0.gguf",
+    "context_tokens": 512,
+    "predicted_tokens": 48,
+    "temperature": 0,
+    "load_mode": "mmap",
+    "no_host": true,
+    "repack": false,
+    "prompt": "Explain why the sky appears blue in one sentence.",
+    "output": "The sky appears blue due to the scattering of sunlight by the Earth's atmosphere, which causes blue light to be more readily scattered in all directions, making it more visible to our eyes. This phenomenon, known as Rayleigh scattering, is more",
+    "output_truncated_at_token_limit": true,
+    "prompt_tps": 7.5,
+    "generation_tps": 5.2,
+    "peak_rss_kib": 4069300,
+    "elapsed_seconds": 16.769,
+    "returncode": 0
+  },
+  "limitations": [
+    "Throughput values are single-run measurements and are not statistically robust comparisons.",
+    "The Q4_K_M baseline and Q8_0 mmap runs use different loading and repacking configurations.",
+    "Explicit n_cpu_moe=0 matches the default on this CPU-only build; it is not a distinct maximum-offload configuration.",
+    "mmap demand paging is not a controlled cold-cache SSD or Direct I/O benchmark."
+  ]
+}

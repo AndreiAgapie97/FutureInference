@@ -1,0 +1,119 @@
+{
+  "status": "second_model_passed_not_universal",
+  "patch": {
+    "file": "patches/q8-tiled-moe.patch",
+    "sha256": "412c4aa6a4e5005f122ca7bcad3e241b7bd0cbd837acc9330ae25367f91edc32"
+  },
+  "model": {
+    "repo": "mradermacher/Tiny-Moe-GGUF",
+    "revision": "d6d8d9b4f317640c8a4ceafa3b14c1fede6045de",
+    "file": "Tiny-Moe.Q8_0.gguf",
+    "file_bytes": 157343392,
+    "parameters": 147886848,
+    "architecture": "llama",
+    "layers": 12,
+    "embedding_length": 768,
+    "feed_forward_length": 2048,
+    "expert_count": 2,
+    "expert_used_count": 2,
+    "tensor_count": 123,
+    "expert_tensor_type": "Q8_0",
+    "expert_reduction_sizes": [768, 2048],
+    "all_reduction_sizes_divisible_by_256": true,
+    "routing_note": "Top-2-of-2, so every expert is active; this complements OLMoE's sparse top-8-of-64 routing"
+  },
+  "compatibility": {
+    "stock_load_and_generation": "passed",
+    "custom_load_and_generation": "passed",
+    "custom_with_tiling_disabled_matches_stock_output_all_cycles": true,
+    "custom_output_matches_stock_cycles": [false, true, true],
+    "output_note": "Cycle 0 diverges after several greedy tokens because accumulation order differs; this is not a bit-identical kernel",
+    "model_quality_note": "This tiny merge produces nonsensical greedy text even on stock; compatibility is assessed relatively, not by absolute answer quality"
+  },
+  "microbenchmark": {
+    "command": "llama-bench -p 128 -n 64 -r 5 -t 5 -ngl 0",
+    "stock": {
+      "prompt_tps": 676.037384,
+      "prompt_stddev_tps": 106.385938,
+      "prompt_samples_tps": [668.532, 506.519, 790.198, 680.354, 734.583],
+      "generation_tps": 289.653241,
+      "generation_stddev_tps": 24.262389
+    },
+    "custom": {
+      "prompt_tps": 1646.014271,
+      "prompt_stddev_tps": 522.883982,
+      "prompt_samples_tps": [1190.3, 1209.31, 1637.14, 1716.53, 2476.79],
+      "generation_tps": 270.255763,
+      "generation_stddev_tps": 49.156237
+    },
+    "custom_tiled_disabled": {
+      "prompt_tps": 625.536452,
+      "prompt_stddev_tps": 39.609421,
+      "prompt_samples_tps": [558.495, 626.609, 661.01, 646.107, 635.461],
+      "generation_tps": 238.056353,
+      "generation_stddev_tps": 12.230235
+    },
+    "prompt_speedup_vs_stock": 2.4348,
+    "generation_note": "One-row decode remains on stock and is highly variable; no decode speedup is claimed"
+  },
+  "full_cycle": {
+    "method": "Authenticated loopback server, unique prompts, cache disabled, temperature 0, seed 42, complete non-streaming response, one warmup and three measured cycles",
+    "prompt_tokens": 62,
+    "completion_tokens": 64,
+    "stock": {
+      "prompt_tps": [734.2752584767342, 674.9327788724268, 706.0699236988953],
+      "prompt_ms": [84.437, 91.861, 87.81],
+      "completion_tps": [177.6624324175907, 175.77197010040985, 177.1675762273826],
+      "total_tps": [349.7729138221317, 346.0510661351819, 348.7986656976595],
+      "peak_rss_kib": 207224
+    },
+    "custom": {
+      "prompt_tps": [1077.0059235325793, 1969.8173153296266, 879.1333446769894],
+      "prompt_ms": [57.567, 31.475, 70.524],
+      "completion_tps": [183.8060832494545, 200.0420926072872, 162.9960968627213],
+      "total_tps": [361.86822639736357, 393.83286982059667, 320.89856569848257],
+      "peak_rss_kib": 209752
+    },
+    "custom_tiled_disabled": {
+      "prompt_tps": [692.6368237015852, 652.9133626091261, 631.8857713592679],
+      "prompt_ms": [89.513, 94.959, 98.119],
+      "completion_tps": [152.61061136671387, 135.50263682657973, 175.01533380405505],
+      "total_tps": [300.45214112821793, 266.77081625232887, 344.5614384267334],
+      "peak_rss_kib": 207076
+    },
+    "variance_note": "The model is small enough that sub-second timing variance is substantial"
+  },
+  "quality": {
+    "command": "llama-perplexity -f bench/agent.py --chunks 4 -c 512 -b 2048 -ub 512 -t 5 -ngl 0",
+    "stock": {
+      "chunk_ppl": [373.7063, 446.6846, 368.5019, 332.5135],
+      "ppl": 332.5135,
+      "stddev": 39.9383,
+      "elapsed_seconds": 3.09
+    },
+    "custom": {
+      "chunk_ppl": [371.5845, 446.3292, 368.1572, 332.3707],
+      "ppl": 332.3707,
+      "stddev": 39.89986,
+      "elapsed_seconds": 1.14
+    },
+    "custom_tiled_disabled": {
+      "chunk_ppl": [373.7063, 446.6846, 368.5019, 332.5135],
+      "ppl": 332.5135,
+      "stddev": 39.9383,
+      "elapsed_seconds": 3.2,
+      "matches_stock_exactly": true
+    },
+    "elapsed_speedup_vs_stock": 2.7105
+  },
+  "compatibility_requirements": [
+    "Actual GGML_TYPE_Q8_0 weights, not merely Q8 in the filename",
+    "Supported CPU dense or MUL_MAT_ID operation and tensor layout",
+    "F32 destination and F32 or contiguous Q8_0 activations",
+    "Reduction size divisible by 256",
+    "No repacked src0 extra buffer",
+    "AVX-512 VNNI, VL and DQ for the optimized path; otherwise stock fallback",
+    "At least two routed rows per MoE expert by default; one-row decode uses stock"
+  ],
+  "conclusion": "A second Q8_0 MoE architecture runs correctly and benefits substantially, but universal support is not claimed; eligibility and per-model numerical quality still require validation"
+}

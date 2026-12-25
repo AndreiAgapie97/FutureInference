@@ -1,0 +1,222 @@
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index ee50f5b..cab672f 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -680,7 +680,7 @@ llama_context::llama_context(
+         int moe_advice_mode = moe_advice_env ? atoi(moe_advice_env) : 0;
+ #if defined(__linux__)
+         if (!moe_advice_env) moe_advice_mode = 2;
+-        if (moe_advice_mode >= 1 && moe_advice_mode <= 7 && model.arch == LLM_ARCH_OLMOE) {
++        if (moe_advice_mode >= 1 && moe_advice_mode <= 9 && model.arch == LLM_ARCH_OLMOE) {
+             moe_advice = std::make_unique<llama_moe_advice>(model, cparams.cb_eval, cparams.cb_eval_user_data, moe_advice_mode);
+             cparams.cb_eval = llama_moe_advice::callback;
+             cparams.cb_eval_user_data = moe_advice.get();
+diff --git a/src/llama-moe-advice.cpp b/src/llama-moe-advice.cpp
+index 8779037..0219e65 100644
+--- a/src/llama-moe-advice.cpp
++++ b/src/llama-moe-advice.cpp
+@@ -52,6 +52,16 @@ struct llama_moe_advice::impl {
+     uint64_t reclaim_calls = 0;
+     uint64_t reclaim_bytes = 0;
+     uint64_t skipped_ranges = 0;
++    uint64_t adaptive_skips = 0;
++    uint64_t adaptive_last_refault_delta = 0;
++    uint64_t adaptive_last_major_delta = 0;
++    uint64_t adaptive_last_memory_current = 0;
++    uint64_t adaptive_previous_refault = 0;
++    uint64_t adaptive_previous_major = 0;
++    uint64_t adaptive_memory_limit = 0;
++    bool adaptive_counters_valid = false;
++    bool adaptive_reclaim = false;
++    int adaptive_last_action = 0;
+     bool debug = false;
+ 
+     impl(const llama_model & model, ggml_backend_sched_eval_callback user_callback, void * user_data, int mode)
+@@ -81,6 +91,7 @@ struct llama_moe_advice::impl {
+             mappings.push_back({static_cast<uintptr_t>(start), static_cast<uintptr_t>(end),
+                 static_cast<off_t>(offset), line.substr(path_start), -1});
+         }
++        if (mode == 8 || mode == 9) init_adaptive();
+     }
+ 
+     ~impl() {
+@@ -89,12 +100,103 @@ struct llama_moe_advice::impl {
+                 static_cast<unsigned long long>(readahead_calls), static_cast<unsigned long long>(readahead_bytes),
+                 static_cast<unsigned long long>(willneed_calls), static_cast<unsigned long long>(reclaim_calls),
+                 static_cast<unsigned long long>(reclaim_bytes), static_cast<unsigned long long>(skipped_ranges));
++            if (mode == 8 || mode == 9) {
++                fprintf(stderr, "LLAMA_MOE_ADVICE_ADAPTIVE reclaim_skips=%llu refault_delta=%llu major_delta=%llu memory_current=%llu action=%d counters=%d\n",
++                    static_cast<unsigned long long>(adaptive_skips),
++                    static_cast<unsigned long long>(adaptive_last_refault_delta),
++                    static_cast<unsigned long long>(adaptive_last_major_delta),
++                    static_cast<unsigned long long>(adaptive_last_memory_current),
++                    adaptive_last_action, adaptive_counters_valid ? 1 : 0);
++            }
+         }
+         for (auto & mapping : mappings) {
+             if (mapping.fd >= 0) close(mapping.fd);
+         }
+     }
+ 
++    static bool read_memory_stat(uint64_t & refault, uint64_t & major) {
++        std::ifstream input("/sys/fs/cgroup/memory.stat");
++        std::string key;
++        uint64_t value = 0;
++        bool have_refault = false;
++        bool have_major = false;
++        while (input >> key >> value) {
++            if (key == "workingset_refault_file") {
++                refault = value;
++                have_refault = true;
++            } else if (key == "pgmajfault") {
++                major = value;
++                have_major = true;
++            }
++        }
++        return have_refault && have_major;
++    }
++
++    static bool read_memory_value(const char * path, uint64_t & value) {
++        std::ifstream input(path);
++        input >> value;
++        return !input.fail();
++    }
++
++    void init_adaptive() {
++        std::ifstream input("/sys/fs/cgroup/memory.max");
++        std::string limit;
++        input >> limit;
++        if (limit == "max" || limit.empty()) return;
++        char * end = nullptr;
++        const unsigned long long parsed = strtoull(limit.c_str(), &end, 10);
++        if (!end || *end != '\0' || parsed == 0) return;
++        uint64_t refault = 0;
++        uint64_t major = 0;
++        if (!read_memory_stat(refault, major)) return;
++        adaptive_memory_limit = static_cast<uint64_t>(parsed);
++        adaptive_previous_refault = refault;
++        adaptive_previous_major = major;
++        adaptive_counters_valid = true;
++    }
++
++    int reclaim_action() {
++        if (mode != 8 && mode != 9) return 1;
++        uint64_t refault = 0;
++        uint64_t major = 0;
++        uint64_t current = 0;
++        if (!adaptive_counters_valid || !read_memory_stat(refault, major) ||
++                !read_memory_value("/sys/fs/cgroup/memory.current", current)) {
++            return 1;
++        }
++        const uint64_t refault_delta = refault >= adaptive_previous_refault ? refault - adaptive_previous_refault : 0;
++        const uint64_t major_delta = major >= adaptive_previous_major ? major - adaptive_previous_major : 0;
++        int decision = adaptive_reclaim ? 1 : 0;
++        if (mode == 8) {
++            if (current >= adaptive_memory_limit * 95 / 100) {
++                decision = 1;
++            } else if (current <= adaptive_memory_limit * 85 / 100) {
++                decision = 0;
++            } else if (refault_delta > 32) {
++                decision = 0;
++            } else if (refault_delta == 0 && major_delta == 0) {
++                decision = 1;
++            }
++        } else {
++            if (current <= adaptive_memory_limit * 85 / 100) {
++                decision = 0;
++            } else if (refault_delta > 32) {
++                decision = 2;
++            } else {
++                decision = 1;
++            }
++        }
++        if (decision == 0) ++adaptive_skips;
++        adaptive_reclaim = decision != 0;
++        adaptive_last_action = decision;
++        adaptive_previous_refault = refault;
++        adaptive_previous_major = major;
++        adaptive_last_refault_delta = refault_delta;
++        adaptive_last_major_delta = major_delta;
++        adaptive_last_memory_current = current;
++        return decision;
++    }
++
+     mapping * find_mapping(uintptr_t address) {
+         for (auto & mapping : mappings) {
+             if (address >= mapping.start && address < mapping.end) return &mapping;
+@@ -129,7 +231,7 @@ struct llama_moe_advice::impl {
+             ++skipped_ranges;
+             return;
+         }
+-        if (prefetch && (mode == 1 || mode == 2 || mode == 6 || mode == 7)) {
++        if (prefetch && (mode == 1 || mode == 2 || mode == 6 || mode == 7 || mode == 8 || mode == 9)) {
+             ensure_fd(*map);
+             if (map->fd >= 0 && readahead(map->fd, map->offset + static_cast<off_t>(first - map->start), last - first) >= 0) {
+                 ++readahead_calls;
+@@ -202,15 +304,55 @@ struct llama_moe_advice::impl {
+                 if (id < 0 || id >= tensor->ne[2]) continue;
+                 llama_memory_range range{base + static_cast<size_t>(id) * expert_bytes, expert_bytes};
+                 ranges.push_back(range);
+-                if (append_pending && mode >= 1 && mode <= 5) pending.push_back(range);
++                if (append_pending && ((mode >= 1 && mode <= 5) || mode == 8 || mode == 9)) pending.push_back(range);
+             }
+         }
+         if (mode != 5) advise_ranges(ranges, true);
+     }
+ 
++    void advise_cold_complement() {
++        const size_t page = static_cast<size_t>(sysconf(_SC_PAGESIZE));
++        for (size_t layer = 0; layer < current_ids.size(); ++layer) {
++            std::set<int32_t> hot(current_ids[layer].begin(), current_ids[layer].end());
++            if (have_previous) hot.insert(previous_ids[layer].begin(), previous_ids[layer].end());
++            for (const char * kind : {"gate", "up", "down"}) {
++                char name[128];
++                snprintf(name, sizeof(name), "blk.%zu.ffn_%s_exps.weight", layer, kind);
++                ggml_tensor * tensor = find_tensor(name);
++                if (!tensor || !tensor->data || !tensor->buffer || tensor->extra ||
++                        !ggml_backend_buffer_is_host(tensor->buffer) || tensor->ne[2] <= 0) {
++                    continue;
++                }
++                const size_t expert_bytes = tensor->nb[2];
++                if (expert_bytes == 0 || expert_bytes % page != 0) continue;
++                const auto * base = static_cast<const uint8_t *>(tensor->data);
++                int64_t start = 0;
++                for (const int32_t id : hot) {
++                    if (id < 0 || id < start) continue;
++                    if (id >= tensor->ne[2]) break;
++                    if (id > start) {
++                        advise_range({base + static_cast<size_t>(start) * expert_bytes,
++                            static_cast<size_t>(id - start) * expert_bytes}, false);
++                    }
++                    start = static_cast<int64_t>(id) + 1;
++                }
++                if (start < tensor->ne[2]) {
++                    advise_range({base + static_cast<size_t>(start) * expert_bytes,
++                        static_cast<size_t>(tensor->ne[2] - start) * expert_bytes}, false);
++                }
++            }
++        }
++    }
++
+     void finish_token() {
+         if (!have_current) return;
+-        if (mode >= 1 && mode <= 5) advise_ranges(pending, false);
++        if (mode >= 1 && mode <= 5) {
++            advise_ranges(pending, false);
++        } else if (mode == 8 || mode == 9) {
++            const int action = reclaim_action();
++            if (action == 1) advise_ranges(pending, false);
++            if (action == 2) advise_cold_complement();
++        }
+         pending.clear();
+         previous_ids = current_ids;
+         have_previous = true;
+@@ -243,7 +385,7 @@ struct llama_moe_advice::impl {
+         auto & last = current_ids[layer];
+         last.resize(n_ids);
+         for (int64_t i = 0; i < n_ids; ++i) last[i] = ids[(rows - 1) * n_ids + i];
+-        if (layer == 0 && have_previous && (mode == 2 || mode == 4 || mode == 7)) {
++        if (layer == 0 && have_previous && (mode == 2 || mode == 4 || mode == 7 || mode == 8 || mode == 9)) {
+             for (size_t previous_layer = 0; previous_layer < previous_ids.size(); ++previous_layer) {
+                 if (!previous_ids[previous_layer].empty()) {
+                     prefetch_ids(static_cast<int>(previous_layer), previous_ids[previous_layer], false);

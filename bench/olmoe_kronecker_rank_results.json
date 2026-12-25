@@ -1,0 +1,224 @@
+{
+  "status": "rejected_kronecker_factorization",
+  "target_completion_tps": 100,
+  "model": {
+    "id": "bartowski/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "file": "OLMoE-1B-7B-0924-Instruct-Q8_0.gguf",
+    "sha256": "01b8d6d368bec0bb863bc33d0dc02a7dac5c52138e8ec7f3ce900caa17d30f3b",
+    "file_bytes": 7359943488,
+    "layers": 16,
+    "expert_count": 64,
+    "experts_used": 8,
+    "weights_modified": false
+  },
+  "hypothesis": "An exact Kronecker product W = A \u2297 B, or a sum of such products, could reduce expert-weight storage and traffic without changing model math.",
+  "method": {
+    "rearrangement": "For A with shape m1 x n1 and B with shape m2 x n2, R[(i,j),(k,l)] = W[i*m2+k, j*n2+l]. W = A \u2297 B implies that R is an outer product and has rank 1; a sum of r Kronecker products implies rank at most r.",
+    "proof": "Exact binary-rational Q8_0 values are scaled to integers with a common power of two. A nonzero determinant modulo 2147483647 proves a real rank lower bound.",
+    "factor_pairs": "Every divisor pair with both factors at least 2 for both matrix dimensions; 90 factor pairs per projection.",
+    "minor_sizes": [
+      2,
+      3,
+      5,
+      9,
+      17,
+      33
+    ],
+    "samples_per_size_and_group": 3,
+    "zero_rule": "A zero minor is inconclusive. The group bound is the largest nonzero minor across all eligible sizes and samples.",
+    "base_seed": 42
+  },
+  "coverage": {
+    "layers": 16,
+    "projections": 48,
+    "factor_pairs_per_projection": 90,
+    "factor_groups": 8640,
+    "cases": 144000,
+    "single_matrix_cases": 72000,
+    "difference_matrix_cases": 72000,
+    "unique_expert_ids_used": 64,
+    "groups_with_nonzero_determinant": 8640,
+    "groups_without_nonzero_determinant": 0,
+    "zero_determinants": 1,
+    "total_probe_elapsed_ms": 2652.178903
+  },
+  "summary_by_minor_size": [
+    {
+      "minor_size": 2,
+      "cases": 25920,
+      "nonzero_determinants": 25919,
+      "zero_determinants": 1
+    },
+    {
+      "minor_size": 3,
+      "cases": 25920,
+      "nonzero_determinants": 25920,
+      "zero_determinants": 0
+    },
+    {
+      "minor_size": 5,
+      "cases": 25344,
+      "nonzero_determinants": 25344,
+      "zero_determinants": 0
+    },
+    {
+      "minor_size": 9,
+      "cases": 24192,
+      "nonzero_determinants": 24192,
+      "zero_determinants": 0
+    },
+    {
+      "minor_size": 17,
+      "cases": 22464,
+      "nonzero_determinants": 22464,
+      "zero_determinants": 0
+    },
+    {
+      "minor_size": 33,
+      "cases": 20160,
+      "nonzero_determinants": 20160,
+      "zero_determinants": 0
+    }
+  ],
+  "summary_by_group_rank_bound": [
+    {
+      "rank_lower_bound": 3,
+      "groups": 192,
+      "minimum_optimistic_storage_speedup": 1.3333231608849012,
+      "maximum_optimistic_storage_speedup": 1.3333231608849012
+    },
+    {
+      "rank_lower_bound": 5,
+      "groups": 384,
+      "minimum_optimistic_storage_speedup": 1.5999511733650706,
+      "maximum_optimistic_storage_speedup": 1.5999511733650706
+    },
+    {
+      "rank_lower_bound": 9,
+      "groups": 576,
+      "minimum_optimistic_storage_speedup": 1.7775607903766089,
+      "maximum_optimistic_storage_speedup": 1.7775607903766089
+    },
+    {
+      "rank_lower_bound": 17,
+      "groups": 768,
+      "minimum_optimistic_storage_speedup": 1.8814342720982975,
+      "maximum_optimistic_storage_speedup": 1.8814342720982975
+    },
+    {
+      "rank_lower_bound": 33,
+      "groups": 6720,
+      "minimum_optimistic_storage_speedup": 1.9356134443853743,
+      "maximum_optimistic_storage_speedup": 20.68686868686869
+    }
+  ],
+  "storage_bound": {
+    "formula": "r * (rearranged_rows + rearranged_columns) / (rearranged_rows * rearranged_columns), using the proven group rank lower bound r.",
+    "interpretation": "The numerator is the storage for r Kronecker terms; the denominator is the original matrix storage. Actual rank can only be higher, so the computed speedup is an optimistic upper bound.",
+    "minimum_optimistic_storage_speedup": 1.3333231608849012,
+    "maximum_optimistic_storage_speedup": 20.68686868686869,
+    "groups_above_25x": 0,
+    "groups_above_10x": 3264,
+    "groups_tied_at_maximum": 1728,
+    "groups_tied_at_minimum": 192,
+    "representative_maximum_group": {
+      "projection": "blk.0.ffn_down_exps.weight",
+      "mode": "difference",
+      "expert_a": 1,
+      "expert_b": 2,
+      "row_factor_a": 2,
+      "row_factor_b": 1024,
+      "column_factor_a": 512,
+      "column_factor_b": 2,
+      "rearranged_rows": 1024,
+      "rearranged_columns": 2048,
+      "rank_lower_bound": 33,
+      "minimum_storage_fraction": 0.04833984375,
+      "optimistic_storage_speedup": 20.68686868686869,
+      "nonzero_sizes": [
+        2,
+        3,
+        5,
+        9,
+        17,
+        33
+      ],
+      "zero_sizes": []
+    },
+    "representative_minimum_group": {
+      "projection": "blk.0.ffn_down_exps.weight",
+      "mode": "difference",
+      "expert_a": 1,
+      "expert_b": 2,
+      "row_factor_a": 2,
+      "row_factor_b": 1024,
+      "column_factor_a": 2,
+      "column_factor_b": 512,
+      "rearranged_rows": 4,
+      "rearranged_columns": 524288,
+      "rank_lower_bound": 3,
+      "minimum_storage_fraction": 0.7500057220458984,
+      "optimistic_storage_speedup": 1.3333231608849012,
+      "nonzero_sizes": [
+        2,
+        3
+      ],
+      "zero_sizes": []
+    }
+  },
+  "zero_determinant_analysis": {
+    "total_zero_determinants": 1,
+    "affected_groups": 1,
+    "groups_without_a_resolving_nonzero_minor": 0,
+    "groups": [
+      {
+        "projection": "blk.6.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 23,
+        "expert_b": 24,
+        "row_factor_a": 128,
+        "row_factor_b": 8,
+        "column_factor_a": 2,
+        "column_factor_b": 1024,
+        "rearranged_rows": 256,
+        "rearranged_columns": 8192,
+        "rank_lower_bound": 33,
+        "minimum_storage_fraction": 0.1329345703125,
+        "optimistic_storage_speedup": 7.522497704315886,
+        "nonzero_sizes": [
+          2,
+          3,
+          5,
+          9,
+          17,
+          33
+        ],
+        "zero_sizes": [
+          2
+        ]
+      }
+    ],
+    "interpretation": "The only zero minor occurs in a group with nonzero minors at every eligible size, including size 33. It is a singular sample, not evidence of rank-1 Kronecker structure."
+  },
+  "validation": {
+    "self_tests": "Release and ASan/UBSan passed, including 10,000 randomized determinant comparisons and exhaustive finite-FP16 conversion checks.",
+    "synthetic_end_to_end": "A planted A \u2297 B matrix and a random full-rank control each passed 1524 release and 1524 ASan/UBSan cases. The true factor pair produced zero minors only for the planted product; the control produced nonzero minors.",
+    "real_model_sanitizer": "The final checked-in probe completed 27000 real-model ASan/UBSan cases on layers 0, 7, and 15; every deterministic result matched release.",
+    "reproduction": "The final checked-in tools reproduced all 144000 deterministic real-model results.",
+    "development_bug": "The first real run stopped on an exponent shift for zero coefficients. Zero entries are now emitted as modular zero directly; synthetic and real runs were repeated after the fix."
+  },
+  "performance": {
+    "inference_benchmark_run": false,
+    "runtime_patch_retained": false,
+    "reason": "Every factor group has a rank lower bound that limits optimistic storage reduction to less than the required 25x, so no inference variant was built.",
+    "balanced_short_single_sequence_completion_tps": 3.8414,
+    "diverse_prompt_mean_single_sequence_completion_tps": 3.9339,
+    "target_met": false
+  },
+  "limitations": [
+    "Each projection uses one individual expert and one cross-expert pair, although every factor pair and all 64 expert IDs are covered somewhere.",
+    "The storage bounds are exact consequences of the proven rank lower bounds, but they are not measured inference speedups.",
+    "Approximate Kronecker decompositions, other tensor-network forms, and other sparse residuals are separate hypotheses."
+  ],
+  "conclusion": "Every one of the 8640 factor groups has a nonzero rearranged-rank proof. The best optimistic storage reduction is 20.6869x, below the required 25x before compute or serving overhead. Exact Kronecker factorization is therefore rejected as a 100 t/s path for the tested OLMoE Q8_0 matrices."
+}

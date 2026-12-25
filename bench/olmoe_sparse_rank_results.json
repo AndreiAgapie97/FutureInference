@@ -1,0 +1,1749 @@
+{
+  "status": "rejected_sparse_plus_low_rank",
+  "target_completion_tps": 100,
+  "model": {
+    "id": "bartowski/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "file": "OLMoE-1B-7B-0924-Instruct-Q8_0.gguf",
+    "sha256": "01b8d6d368bec0bb863bc33d0dc02a7dac5c52138e8ec7f3ce900caa17d30f3b",
+    "file_bytes": 7359943488,
+    "layers": 16,
+    "expert_count": 64,
+    "experts_used": 8,
+    "weights_modified": false
+  },
+  "hypothesis": "An exact decomposition W = L + S might exist where S contains a small fraction of large-magnitude entries and the remainder L has useful low rank.",
+  "method": {
+    "mask": "Remove the largest 1%, 5%, 10%, 25%, 50%, 75%, or 90% of entries by exact value magnitude, with deterministic index tie-breaking. The removed original values form the exact sparse residual S.",
+    "remainder": "Measure rank lower bounds of L using exact binary-rational values and determinants modulo 2147483647 on random 33x33, 65x65, and 129x129 submatrices, three samples each.",
+    "zero_rule": "A zero determinant is inconclusive. Groups are reevaluated across all sizes and samples; a nonzero larger determinant supplies a rigorous rank lower bound for the same remainder.",
+    "base_seed": 42
+  },
+  "coverage": {
+    "layers": 16,
+    "projections": 48,
+    "projection_mode_removal_groups": 672,
+    "cases": 6048,
+    "single_matrix_cases": 3024,
+    "difference_matrix_cases": 3024,
+    "drop_percentages": [
+      1,
+      5,
+      10,
+      25,
+      50,
+      75,
+      90
+    ],
+    "samples_per_size_and_group": 3,
+    "unique_expert_ids_used": 64,
+    "zero_determinants": 323,
+    "minimum_group_rank_lower_bound": 129,
+    "groups_with_nonzero_size_129": 672,
+    "total_mask_elapsed_ms": 65158.576,
+    "total_determinant_elapsed_ms": 5712.66
+  },
+  "summary_by_drop_percent": [
+    {
+      "drop_percent": 1,
+      "cases": 864,
+      "nonzero_determinants": 864,
+      "zero_determinants": 0,
+      "projection_mode_groups": 96,
+      "groups_with_zero_determinant": 0,
+      "minimum_group_rank_lower_bound": 129,
+      "groups_with_nonzero_size_129": 96,
+      "individual_minimum_macs_fraction": 0.19896484375,
+      "individual_optimistic_max_speedup": 5.026013546677137,
+      "shared_base_minimum_macs_fraction": 0.32396484375,
+      "shared_base_optimistic_max_speedup": 3.0867546874058
+    },
+    {
+      "drop_percent": 5,
+      "cases": 864,
+      "nonzero_determinants": 864,
+      "zero_determinants": 0,
+      "projection_mode_groups": 96,
+      "groups_with_zero_determinant": 0,
+      "minimum_group_rank_lower_bound": 129,
+      "groups_with_nonzero_size_129": 96,
+      "individual_minimum_macs_fraction": 0.23896484375,
+      "individual_optimistic_max_speedup": 4.184715978749489,
+      "shared_base_minimum_macs_fraction": 0.36396484375,
+      "shared_base_optimistic_max_speedup": 2.7475181110812987
+    },
+    {
+      "drop_percent": 10,
+      "cases": 864,
+      "nonzero_determinants": 864,
+      "zero_determinants": 0,
+      "projection_mode_groups": 96,
+      "groups_with_zero_determinant": 0,
+      "minimum_group_rank_lower_bound": 129,
+      "groups_with_nonzero_size_129": 96,
+      "individual_minimum_macs_fraction": 0.28896484375,
+      "individual_optimistic_max_speedup": 3.4606285907401153,
+      "shared_base_minimum_macs_fraction": 0.41396484375,
+      "shared_base_optimistic_max_speedup": 2.4156640717150273
+    },
+    {
+      "drop_percent": 25,
+      "cases": 864,
+      "nonzero_determinants": 864,
+      "zero_determinants": 0,
+      "projection_mode_groups": 96,
+      "groups_with_zero_determinant": 0,
+      "minimum_group_rank_lower_bound": 129,
+      "groups_with_nonzero_size_129": 96,
+      "individual_minimum_macs_fraction": 0.43896484375,
+      "individual_optimistic_max_speedup": 2.278086763070078,
+      "shared_base_minimum_macs_fraction": 0.56396484375,
+      "shared_base_optimistic_max_speedup": 1.7731601731601732
+    },
+    {
+      "drop_percent": 50,
+      "cases": 864,
+      "nonzero_determinants": 864,
+      "zero_determinants": 0,
+      "projection_mode_groups": 96,
+      "groups_with_zero_determinant": 0,
+      "minimum_group_rank_lower_bound": 129,
+      "groups_with_nonzero_size_129": 96,
+      "individual_minimum_macs_fraction": 0.68896484375,
+      "individual_optimistic_max_speedup": 1.4514528703047485,
+      "shared_base_minimum_macs_fraction": 0.81396484375,
+      "shared_base_optimistic_max_speedup": 1.2285542891421715
+    },
+    {
+      "drop_percent": 75,
+      "cases": 864,
+      "nonzero_determinants": 861,
+      "zero_determinants": 3,
+      "projection_mode_groups": 96,
+      "groups_with_zero_determinant": 3,
+      "minimum_group_rank_lower_bound": 129,
+      "groups_with_nonzero_size_129": 96,
+      "individual_minimum_macs_fraction": 0.93896484375,
+      "individual_optimistic_max_speedup": 1.0650026001040043,
+      "shared_base_minimum_macs_fraction": 1.06396484375,
+      "shared_base_optimistic_max_speedup": 0.9398806792106471
+    },
+    {
+      "drop_percent": 90,
+      "cases": 864,
+      "nonzero_determinants": 544,
+      "zero_determinants": 320,
+      "projection_mode_groups": 96,
+      "groups_with_zero_determinant": 96,
+      "minimum_group_rank_lower_bound": 129,
+      "groups_with_nonzero_size_129": 96,
+      "individual_minimum_macs_fraction": 1.08896484375,
+      "individual_optimistic_max_speedup": 0.9183032911846472,
+      "shared_base_minimum_macs_fraction": 1.21396484375,
+      "shared_base_optimistic_max_speedup": 0.8237470839031454
+    }
+  ],
+  "compute_bound": {
+    "matrix_elements": 2097152,
+    "matrix_dimension_sum": 3072,
+    "minimum_rank_used": 129,
+    "minimum_factored_macs": 396288,
+    "factored_macs_fraction": 0.18896484375,
+    "individual_formula": "drop_fraction + 129 * 3072 / 2097152",
+    "shared_base_formula": "1/8 + drop_fraction + 129 * 3072 / 2097152",
+    "assumptions": "Optimistic compute-only bounds: one MAC per sparse residual value, two exact factor products, and one base evaluation shared across eight experts. Memory traffic, factorization construction, indexing, and all other overheads are ignored."
+  },
+  "zero_determinant_analysis": {
+    "total_zero_determinants": 323,
+    "groups_with_zero_determinant": 99,
+    "groups_with_no_nonzero_determinant": 0,
+    "by_size": [
+      {
+        "drop_percent": 75,
+        "submatrix_size": 33,
+        "zero_determinants": 3
+      },
+      {
+        "drop_percent": 90,
+        "submatrix_size": 33,
+        "zero_determinants": 275
+      },
+      {
+        "drop_percent": 90,
+        "submatrix_size": 65,
+        "zero_determinants": 44
+      },
+      {
+        "drop_percent": 90,
+        "submatrix_size": 129,
+        "zero_determinants": 1
+      }
+    ],
+    "interpretation": "Every group containing a zero also has a nonzero determinant at size 65 or 129; all 672 groups have a nonzero size-129 result. The zeros are singular sampled submatrices, not evidence of a low-rank remainder.",
+    "resolved_groups": [
+      {
+        "projection": "blk.0.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 0,
+        "expert_b": 1,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.0.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 1,
+        "expert_b": 2,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.0.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 11,
+        "expert_b": 12,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.0.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 12,
+        "expert_b": 13,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.0.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 22,
+        "expert_b": 23,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.0.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 23,
+        "expert_b": 24,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.1.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 33,
+        "expert_b": 34,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.1.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 34,
+        "expert_b": 35,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.1.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 44,
+        "expert_b": 45,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.1.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 45,
+        "expert_b": 46,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.1.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 55,
+        "expert_b": 56,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.1.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 56,
+        "expert_b": 57,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.10.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 2,
+        "expert_b": 3,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.10.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 3,
+        "expert_b": 4,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.10.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 13,
+        "expert_b": 14,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.10.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 14,
+        "expert_b": 15,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.10.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 24,
+        "expert_b": 25,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.10.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 25,
+        "expert_b": 26,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.11.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 35,
+        "expert_b": 36,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.11.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 36,
+        "expert_b": 37,
+        "drop_percent": 75,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.11.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 36,
+        "expert_b": 37,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.11.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 46,
+        "expert_b": 47,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.11.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 47,
+        "expert_b": 48,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.11.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 57,
+        "expert_b": 58,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.11.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 58,
+        "expert_b": 59,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.12.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 4,
+        "expert_b": 5,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.12.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 5,
+        "expert_b": 6,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.12.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 15,
+        "expert_b": 16,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.12.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 16,
+        "expert_b": 17,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.12.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 26,
+        "expert_b": 27,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.12.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 27,
+        "expert_b": 28,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.13.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 37,
+        "expert_b": 38,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.13.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 38,
+        "expert_b": 39,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.13.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 48,
+        "expert_b": 49,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.13.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 49,
+        "expert_b": 50,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.13.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 59,
+        "expert_b": 60,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.13.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 60,
+        "expert_b": 61,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.14.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 6,
+        "expert_b": 7,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.14.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 7,
+        "expert_b": 8,
+        "drop_percent": 75,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.14.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 7,
+        "expert_b": 8,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.14.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 17,
+        "expert_b": 18,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.14.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 18,
+        "expert_b": 19,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.14.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 28,
+        "expert_b": 29,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.14.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 29,
+        "expert_b": 30,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.15.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 39,
+        "expert_b": 40,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.15.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 40,
+        "expert_b": 41,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.15.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 50,
+        "expert_b": 51,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.15.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 51,
+        "expert_b": 52,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.15.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 61,
+        "expert_b": 62,
+        "drop_percent": 75,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.15.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 61,
+        "expert_b": 62,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.15.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 62,
+        "expert_b": 63,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.2.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 8,
+        "expert_b": 9,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.2.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 9,
+        "expert_b": 10,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.2.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 19,
+        "expert_b": 20,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.2.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 20,
+        "expert_b": 21,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.2.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 30,
+        "expert_b": 31,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.2.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 31,
+        "expert_b": 32,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.3.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 41,
+        "expert_b": 42,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.3.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 42,
+        "expert_b": 43,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.3.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 52,
+        "expert_b": 53,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.3.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 53,
+        "expert_b": 54,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.3.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 63,
+        "expert_b": 0,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.3.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 0,
+        "expert_b": 1,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.4.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 10,
+        "expert_b": 11,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.4.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 11,
+        "expert_b": 12,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.4.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 21,
+        "expert_b": 22,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.4.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 22,
+        "expert_b": 23,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.4.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 32,
+        "expert_b": 33,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.4.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 33,
+        "expert_b": 34,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.5.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 43,
+        "expert_b": 44,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.5.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 44,
+        "expert_b": 45,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.5.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 54,
+        "expert_b": 55,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.5.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 55,
+        "expert_b": 56,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.5.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 1,
+        "expert_b": 2,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.5.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 2,
+        "expert_b": 3,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.6.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 12,
+        "expert_b": 13,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.6.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 13,
+        "expert_b": 14,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.6.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 23,
+        "expert_b": 24,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.6.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 24,
+        "expert_b": 25,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.6.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 34,
+        "expert_b": 35,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.6.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 35,
+        "expert_b": 36,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.7.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 45,
+        "expert_b": 46,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.7.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 46,
+        "expert_b": 47,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.7.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 56,
+        "expert_b": 57,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.7.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 57,
+        "expert_b": 58,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.7.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 3,
+        "expert_b": 4,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.7.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 4,
+        "expert_b": 5,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.8.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 14,
+        "expert_b": 15,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.8.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 15,
+        "expert_b": 16,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.8.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 25,
+        "expert_b": 26,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.8.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 26,
+        "expert_b": 27,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.8.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 36,
+        "expert_b": 37,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.8.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 37,
+        "expert_b": 38,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.9.ffn_down_exps.weight",
+        "mode": "single",
+        "expert_a": 47,
+        "expert_b": 48,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.9.ffn_down_exps.weight",
+        "mode": "difference",
+        "expert_a": 48,
+        "expert_b": 49,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.9.ffn_gate_exps.weight",
+        "mode": "single",
+        "expert_a": 58,
+        "expert_b": 59,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65,
+          129
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.9.ffn_gate_exps.weight",
+        "mode": "difference",
+        "expert_a": 59,
+        "expert_b": 60,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.9.ffn_up_exps.weight",
+        "mode": "single",
+        "expert_a": 5,
+        "expert_b": 6,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      },
+      {
+        "projection": "blk.9.ffn_up_exps.weight",
+        "mode": "difference",
+        "expert_a": 6,
+        "expert_b": 7,
+        "drop_percent": 90,
+        "zero_sizes": [
+          33,
+          65
+        ],
+        "nonzero_sizes": [
+          65,
+          129
+        ],
+        "maximum_rank_lower_bound": 129
+      }
+    ]
+  },
+  "validation": {
+    "self_tests": "Release and ASan/UBSan passed for the final checked-in probe, including 10,000 randomized determinant comparisons and exhaustive finite-FP16 conversion checks.",
+    "synthetic_end_to_end": "A planted rank-1 plus exactly 1% large-outlier matrix and a random full-rank control each passed 126 release and 126 ASan/UBSan cases. Removing 1% exposed the planted rank-1 remainder; the control remained nonsingular.",
+    "real_model_sanitizer": "The final checked-in probe completed 1134 real-model ASan/UBSan cases on layers 0, 7, and 15; every deterministic result matched release.",
+    "reproduction": "The final checked-in tools reproduced all 6048 deterministic real-model results."
+  },
+  "performance": {
+    "inference_benchmark_run": false,
+    "runtime_patch_retained": false,
+    "reason": "The exact-structure probe and optimistic compute bounds rejected a useful 25x path before another inference build.",
+    "balanced_short_single_sequence_completion_tps": 3.8414,
+    "diverse_prompt_mean_single_sequence_completion_tps": 3.9339,
+    "target_met": false
+  },
+  "limitations": [
+    "Only largest-magnitude sparse masks were tested; this does not rule out every possible choice of sparse residual or approximate robust decomposition.",
+    "Each projection uses one individual expert and one cross-expert pair, although all 48 projections and all 64 expert IDs are covered somewhere.",
+    "The speedup values are optimistic compute-only upper bounds, not measured inference performance.",
+    "Zero determinants are not treated as proof of low rank."
+  ],
+  "conclusion": "Every remainder has rank at least 129, even after 90% largest-magnitude removal. With only 1% residual, the optimistic compute-only speedup is at most 5.026x for an individual matrix or 3.087x with a base shared across eight experts, far below the required 25x. Exact largest-magnitude sparse-plus-low-rank factorization is rejected as a 100 t/s path for the tested OLMoE Q8_0 matrices."
+}
