@@ -121,6 +121,10 @@ See [`bench/olmoe_reclaim_readahead.md`](bench/olmoe_reclaim_readahead.md), [`be
 
 A new exact-structure experiment tested whether dequantized expert matrices or cross-expert differences had useful low-rank structure. Across all 48 projections, **1,152/1,152 modular determinants were nonzero**; every sampled matrix had **rank ≥1023 of 1024**. This rejects exact low-rank/shared-base factorization for the tested matrices, so no inference variant was built and the speed numbers are unchanged. See [`bench/olmoe_exact_rank.md`](bench/olmoe_exact_rank.md) and [`bench/olmoe_exact_rank_results.json`](bench/olmoe_exact_rank_results.json).
 
+### Exact sparse-plus-low-rank probe
+
+A follow-up tested exact `W = L + S` decompositions with largest-magnitude sparse residuals. All **672 projection/mode/removal groups** retained **rank ≥129**, even after 90% removal. With only 1% residual, the optimistic compute-only ceiling is **5.026× individual** or **3.087× shared-base**, far below the required 25×. No inference variant was built. See [`bench/olmoe_sparse_rank.md`](bench/olmoe_sparse_rank.md) and [`bench/olmoe_sparse_rank_results.json`](bench/olmoe_sparse_rank_results.json).
+
 ## Project Structure
 
 ```

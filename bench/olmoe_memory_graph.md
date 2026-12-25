@@ -141,6 +141,12 @@ A subsequent exact-structure probe tested whether dequantized expert matrices or
 
 Useful exact low-rank or shared-base-plus-low-rank factorization is therefore rejected for the tested matrices. The probe used exact binary-rational Q8_0 values and modular determinants; release and ASan/UBSan validation passed. Each projection contributed one individual expert and one difference pair, so this is not a proof about every untested pair or approximate factorization. No inference variant was built. See [`olmoe_exact_rank.md`](olmoe_exact_rank.md) and [`olmoe_exact_rank_results.json`](olmoe_exact_rank_results.json).
 
+### Exact sparse-plus-low-rank remainders
+
+A follow-up tested exact `W = L + S` decompositions by removing largest-magnitude entries into the sparse residual `S` and measuring the rank of `L`. All **672 projection/mode/removal groups** retained **rank ≥129**, even after 90% removal. Zero determinants at extreme removal levels were resolved as singular sampled submatrices: every affected group also had a nonzero size-129 result.
+
+With only 1% residual, the optimistic compute-only ceiling is **5.026× for an individual matrix** or **3.087× with a base shared across eight experts**, already far below the required 25×; larger residuals are worse. Only largest-magnitude masks were tested, so other sparse residuals and approximate decompositions remain separate hypotheses. No inference variant was built. See [`olmoe_sparse_rank.md`](olmoe_sparse_rank.md) and [`olmoe_sparse_rank_results.json`](olmoe_sparse_rank_results.json).
+
 ## Decode-specific layout prototypes
 
 ### Offline-biased SoA Q8_0 kernel
@@ -169,9 +175,9 @@ Packing was therefore a performance tie, not a win, and expert-pipelined integra
 
 ## Decision
 
-The retained custom engine is a substantial **prompt/batch** improvement, but not a substantial single-token decode improvement. The later router-aware reclaim/readahead mechanism is a real **double-digit full-cycle and batch improvement** in the controlled short, diverse-prompt, and batch suites, while preserving tested outputs and release PPL. It still leaves single-sequence completion far below 100 t/s and does not produce a consistent long-HTTP win. The biased-SoA and expert-major layout prototypes failed their performance acceptance criteria, and the exact rank probe rejected useful low-rank/shared-base factorization for the tested matrices.
+The retained custom engine is a substantial **prompt/batch** improvement, but not a substantial single-token decode improvement. The later router-aware reclaim/readahead mechanism is a real **double-digit full-cycle and batch improvement** in the controlled short, diverse-prompt, and batch suites, while preserving tested outputs and release PPL. It still leaves single-sequence completion far below 100 t/s and does not produce a consistent long-HTTP win. The biased-SoA and expert-major layout prototypes failed their performance acceptance criteria, the exact rank probe rejected useful low-rank/shared-base factorization, and the sparse-rank probe rejected largest-magnitude sparse-plus-low-rank decompositions as a 25× path.
 
-Thus the evidence supports both conclusions: **incremental intact-model improvement was achieved**, and **100 t/s remains unsupported on this host/model configuration**. The measured read and dot floors, fault/reclaim counters, diverse-router bounds, active-byte budget, weight entropy, and near-full-rank expert matrices all oppose the 100 t/s goal.
+Thus the evidence supports both conclusions: **incremental intact-model improvement was achieved**, and **100 t/s remains unsupported on this host/model configuration**. The measured read and dot floors, fault/reclaim counters, diverse-router bounds, active-byte budget, weight entropy, near-full-rank expert matrices, and high-rank sparse remainders all oppose the 100 t/s goal.
 
 Reaching that goal requires changing at least one constraint: fewer bytes moved through lower precision or structured compression with accepted quality loss, fewer active experts/layers, a different model, or hardware with more memory and bandwidth. Those are different tradeoffs and must not be presented as intact-Q8_0 optimizations.
 
