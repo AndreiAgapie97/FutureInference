@@ -1332,6 +1332,7 @@
     "static_or_dynamic_expert_residency": "Not pursued as an 11x path; diverse held-out static hits are below LRU and the offline oracle gap is small",
     "activation_fusion": "Not pursued as the primary next step; SWIGLU and graph barriers are small relative to expert projection/fault time",
     "lossless_compression": "Rejected as an order-of-magnitude path; sampled codes have about 7.68 bits entropy and less than 0.8% zeros",
+    "exact_low_rank_factorization": "Rejected for the tested matrices; all 1152 modular determinants were nonzero and every sampled individual expert and cross-expert difference had rank at least 1023 of 1024; see olmoe_exact_rank_results.json",
     "biased_soa_decode_kernel": "Rejected; exact integer validation passed but all three scale-pipeline versions were slower on the real projection",
     "expert_major_packing": "Rejected; bitwise-correct but cold and warm performance tied original layout"
   },
@@ -1340,6 +1341,7 @@
     "benchmark_release_smoke": "passed",
     "benchmark_asan_ubsan_smoke": "passed with detect_leaks=0 and halt_on_error=1",
     "python_compile": "passed for tools/gguf_expert_layout.py",
+    "exact_rank_probe": "passed release and ASan/UBSan self-tests, synthetic rank tests, 216 real-model sanitizer cases, and reproduction of all 1152 deterministic results with the final checked-in tools",
     "biased_soa_prototype_asan_ubsan": "passed differential and real-projection runs with detect_leaks=0 and halt_on_error=1",
     "expert_major_packing_asan_ubsan": "passed with bitwise-identical output"
   },

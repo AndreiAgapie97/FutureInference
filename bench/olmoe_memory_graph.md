@@ -135,6 +135,12 @@ Samples of 1,048,576 codes from three real expert tensors found:
 
 There is no large lossless sparsity opportunity. Ideal code-only entropy coding saves only a few percent before scales and decompression cost.
 
+### Exact low-rank and shared-base factorization
+
+A subsequent exact-structure probe tested whether dequantized expert matrices or their cross-expert differences could be factorized without changing model math. It covered all 48 projections and found **1,152 nonzero determinants out of 1,152 cases**. Most decisively, all **96 size-1023 cases** were nonzero, proving **rank ≥1023 of a possible 1024** for every sampled individual expert and cross-expert difference.
+
+Useful exact low-rank or shared-base-plus-low-rank factorization is therefore rejected for the tested matrices. The probe used exact binary-rational Q8_0 values and modular determinants; release and ASan/UBSan validation passed. Each projection contributed one individual expert and one difference pair, so this is not a proof about every untested pair or approximate factorization. No inference variant was built. See [`olmoe_exact_rank.md`](olmoe_exact_rank.md) and [`olmoe_exact_rank_results.json`](olmoe_exact_rank_results.json).
+
 ## Decode-specific layout prototypes
 
 ### Offline-biased SoA Q8_0 kernel
@@ -163,9 +169,9 @@ Packing was therefore a performance tie, not a win, and expert-pipelined integra
 
 ## Decision
 
-The retained custom engine is a substantial **prompt/batch** improvement, but not a substantial single-token decode improvement. The later router-aware reclaim/readahead mechanism is a real **double-digit full-cycle and batch improvement** in the controlled short, diverse-prompt, and batch suites, while preserving tested outputs and release PPL. It still leaves single-sequence completion far below 100 t/s and does not produce a consistent long-HTTP win. The biased-SoA and expert-major layout prototypes failed their performance acceptance criteria.
+The retained custom engine is a substantial **prompt/batch** improvement, but not a substantial single-token decode improvement. The later router-aware reclaim/readahead mechanism is a real **double-digit full-cycle and batch improvement** in the controlled short, diverse-prompt, and batch suites, while preserving tested outputs and release PPL. It still leaves single-sequence completion far below 100 t/s and does not produce a consistent long-HTTP win. The biased-SoA and expert-major layout prototypes failed their performance acceptance criteria, and the exact rank probe rejected useful low-rank/shared-base factorization for the tested matrices.
 
-Thus the evidence supports both conclusions: **incremental intact-model improvement was achieved**, and **100 t/s remains unsupported on this host/model configuration**. The measured read and dot floors, fault/reclaim counters, diverse-router bounds, active-byte budget, and weight entropy all oppose the 100 t/s goal.
+Thus the evidence supports both conclusions: **incremental intact-model improvement was achieved**, and **100 t/s remains unsupported on this host/model configuration**. The measured read and dot floors, fault/reclaim counters, diverse-router bounds, active-byte budget, weight entropy, and near-full-rank expert matrices all oppose the 100 t/s goal.
 
 Reaching that goal requires changing at least one constraint: fewer bytes moved through lower precision or structured compression with accepted quality loss, fewer active experts/layers, a different model, or hardware with more memory and bandwidth. Those are different tradeoffs and must not be presented as intact-Q8_0 optimizations.
 

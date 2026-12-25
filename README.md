@@ -117,6 +117,10 @@ This is a real double-digit improvement in the controlled short, diverse, and ba
 
 See [`bench/olmoe_reclaim_readahead.md`](bench/olmoe_reclaim_readahead.md), [`bench/olmoe_reclaim_readahead_results.json`](bench/olmoe_reclaim_readahead_results.json), and [`patches/olmoe-reclaim-readahead.patch`](patches/olmoe-reclaim-readahead.patch).
 
+### Exact low-rank factorization probe
+
+A new exact-structure experiment tested whether dequantized expert matrices or cross-expert differences had useful low-rank structure. Across all 48 projections, **1,152/1,152 modular determinants were nonzero**; every sampled matrix had **rank ≥1023 of 1024**. This rejects exact low-rank/shared-base factorization for the tested matrices, so no inference variant was built and the speed numbers are unchanged. See [`bench/olmoe_exact_rank.md`](bench/olmoe_exact_rank.md) and [`bench/olmoe_exact_rank_results.json`](bench/olmoe_exact_rank_results.json).
+
 ## Project Structure
 
 ```
