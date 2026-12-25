@@ -147,6 +147,14 @@ A follow-up tested exact `W = L + S` decompositions by removing largest-magnitud
 
 With only 1% residual, the optimistic compute-only ceiling is **5.026× for an individual matrix** or **3.087× with a base shared across eight experts**, already far below the required 25×; larger residuals are worse. Only largest-magnitude masks were tested, so other sparse residuals and approximate decompositions remain separate hypotheses. No inference variant was built. See [`olmoe_sparse_rank.md`](olmoe_sparse_rank.md) and [`olmoe_sparse_rank_results.json`](olmoe_sparse_rank_results.json).
 
+### Exact Kronecker and tensor-product structure
+
+A subsequent probe tested `W = A ⊗ B` and sums of Kronecker products using rearranged-matrix rank proofs. Every divisor factor pair was covered: **8,640 groups and 144,000 cases**, with at least one nonzero determinant in every group. The proven rank bounds limit the best optimistic storage reduction to **20.6869×**, below the required 25× before compute or serving overhead. The single zero minor was resolved by nonzero minors at every eligible size in the same group. Approximate decompositions and other tensor networks remain separate hypotheses. No inference variant was built. See [`olmoe_kronecker_rank.md`](olmoe_kronecker_rank.md) and [`olmoe_kronecker_rank_results.json`](olmoe_kronecker_rank_results.json).
+
+### Direct hybrid compounding test
+
+To test compounding rather than assuming independent speedups, a final exact experiment evaluated `W = K + S` with Kronecker-compressed remainders and largest-magnitude sparse residuals. All **19,200 eligible groups** retained exactly the same rank bound as pure Kronecker; none improved. The best storage bound therefore fell from **20.6869× to 17.1409×** after residual storage was included. Even pure Kronecker multiplied by the strongest measured paging factor gives only **23.5977×**, and that product is an illustration rather than an end-to-end measurement. See [`olmoe_hybrid_rank.md`](olmoe_hybrid_rank.md) and [`olmoe_hybrid_rank_results.json`](olmoe_hybrid_rank_results.json).
+
 ## Decode-specific layout prototypes
 
 ### Offline-biased SoA Q8_0 kernel
@@ -175,9 +183,9 @@ Packing was therefore a performance tie, not a win, and expert-pipelined integra
 
 ## Decision
 
-The retained custom engine is a substantial **prompt/batch** improvement, but not a substantial single-token decode improvement. The later router-aware reclaim/readahead mechanism is a real **double-digit full-cycle and batch improvement** in the controlled short, diverse-prompt, and batch suites, while preserving tested outputs and release PPL. It still leaves single-sequence completion far below 100 t/s and does not produce a consistent long-HTTP win. The biased-SoA and expert-major layout prototypes failed their performance acceptance criteria, the exact rank probe rejected useful low-rank/shared-base factorization, and the sparse-rank probe rejected largest-magnitude sparse-plus-low-rank decompositions as a 25× path.
+The retained custom engine is a substantial **prompt/batch** improvement, but not a substantial single-token decode improvement. The later router-aware reclaim/readahead mechanism is a real **double-digit full-cycle and batch improvement** in the controlled short, diverse-prompt, and batch suites, while preserving tested outputs and release PPL. It still leaves single-sequence completion far below 100 t/s and does not produce a consistent long-HTTP win. The biased-SoA and expert-major layout prototypes failed their performance acceptance criteria, the exact rank probe rejected useful low-rank/shared-base factorization, the sparse-rank probe rejected largest-magnitude sparse-plus-low-rank decompositions, and the Kronecker probes rejected both standalone and directly compounded hybrid storage paths.
 
-Thus the evidence supports both conclusions: **incremental intact-model improvement was achieved**, and **100 t/s remains unsupported on this host/model configuration**. The measured read and dot floors, fault/reclaim counters, diverse-router bounds, active-byte budget, weight entropy, near-full-rank expert matrices, and high-rank sparse remainders all oppose the 100 t/s goal.
+Thus the evidence supports both conclusions: **incremental intact-model improvement was achieved**, and **100 t/s remains unsupported on this host/model configuration**. The measured read and dot floors, fault/reclaim counters, diverse-router bounds, active-byte budget, weight entropy, near-full-rank expert matrices, high-rank sparse remainders, and unchanged hybrid rank bounds all oppose the 100 t/s goal.
 
 Reaching that goal requires changing at least one constraint: fewer bytes moved through lower precision or structured compression with accepted quality loss, fewer active experts/layers, a different model, or hardware with more memory and bandwidth. Those are different tradeoffs and must not be presented as intact-Q8_0 optimizations.
 

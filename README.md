@@ -125,6 +125,14 @@ A new exact-structure experiment tested whether dequantized expert matrices or c
 
 A follow-up tested exact `W = L + S` decompositions with largest-magnitude sparse residuals. All **672 projection/mode/removal groups** retained **rank ≥129**, even after 90% removal. With only 1% residual, the optimistic compute-only ceiling is **5.026× individual** or **3.087× shared-base**, far below the required 25×. No inference variant was built. See [`bench/olmoe_sparse_rank.md`](bench/olmoe_sparse_rank.md) and [`bench/olmoe_sparse_rank_results.json`](bench/olmoe_sparse_rank_results.json).
 
+### Exact Kronecker-structure probe
+
+Another exact route tested `W = A ⊗ B` and sums of Kronecker products across every divisor factor pair. All **8,640 factor groups** had nonzero rearranged-rank proofs across **144,000 cases**. The best optimistic storage reduction is **20.6869×**, still below the required 25× before overhead. No inference variant was built. See [`bench/olmoe_kronecker_rank.md`](bench/olmoe_kronecker_rank.md) and [`bench/olmoe_kronecker_rank_results.json`](bench/olmoe_kronecker_rank_results.json).
+
+### Direct hybrid compounding test
+
+A combined `W = K + S` experiment tested Kronecker compression plus sparse residuals rather than rejecting each route independently. All **19,200 eligible groups** retained the same rank bound as pure Kronecker, so the best bound **fell to 17.1409×** after residual storage was included. Even pure Kronecker times the strongest measured paging factor is only **23.5977×**, an arithmetic illustration rather than an end-to-end result. See [`bench/olmoe_hybrid_rank.md`](bench/olmoe_hybrid_rank.md) and [`bench/olmoe_hybrid_rank_results.json`](bench/olmoe_hybrid_rank_results.json).
+
 ## Project Structure
 
 ```
